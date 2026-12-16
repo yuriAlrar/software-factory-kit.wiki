@@ -32,4 +32,15 @@
 - なぜ: ルート `CLAUDE.md` §2 がテストの役割を「単体・フック契約・E2E」と定めており、フック側の配線（`SFK_KIT_DIR` の解決・`sfk_ensure_node`・出力の差し込み位置・`set -u` での失敗）は単体テストでは一切通らない。フェイルオープン契約（§1.4）に反する壊れ方も、ここでしか捕まえられない。
 - 例: #35 レビュー 2 回目、R4 の実体である `harness/hooks/lib/issue-context.sh` の 1 行注入に契約テストが無く、`scripts/doctor-deps.mjs --brief` の単体・CLI テストだけだった。
 - 例: #35 レビュー 3 回目、`runDispatch('claude'|'agy', 'session-start', …)` で 4 件（注入される／されない／`deps` 未設定 PJ／AGY の protojson が壊れない）が入り、`jq --arg` 経由のエンコードまで固定された。
-- 確認日: 2026-12-14（件数: 1）
+- 例: #47 レビュー 1 回目、書き込みガードのマージ化に対し `tests/protected-paths.test.mjs` が `dispatch.sh` 経由で Claude（`pre-write`/`pre-bash`）と AGY（`pre-write`/`pre-command`）の両方を通し、AGY の stdout が `{decision[,reason]}` だけであることまで固定していた（良い例）。ただし前段の高速パスの穴（SC-001）を突く入力は無く、契約テストでも「正規化で同じになる別表記」を入れないと前段・後段の食い違いは捕まらない。
+- 確認日: 2026-12-16（件数: 2）
+
+### TS-004
+
+**CLI の結合テストで `install.sh` による導入を `it` ごとに繰り返さない（1 ファイルで全体の時間を支配しない）**
+
+- 重さ: 推奨
+- 見るところ: `tests/*.test.mjs` で一時リポジトリに `install.sh` を流すヘルパー（`installedRepo()` など）を、`it` のたびに呼んでいないか。設定だけを変えれば済むテストは、`before` で 1 回導入し、各 `it` で `.sfk/config.json`・`.sfk/.manifest` を書き換える形で足りる。使われずに消える `before` の導入が残っていないか。
+- なぜ: `npm test` は `node --test tests/*.test.mjs` でファイル単位に並列で走るため、最も遅い 1 ファイルが全体の時間になる。ルート `CLAUDE.md` §3 は全件を「約 10 秒」としており、pre-commit の全件テストの待ちが伸びると、作業中のテストを省く動機になる。
+- 例: #47 レビュー 1 回目、`tests/protected-paths.test.mjs` は R3・R4 の約 20 件で毎回 `installedRepo()` を呼び、ファイル単体で約 45 秒・`npm test` 全体も約 45 秒になった（同時に動く `tests/hooks.test.mjs` は約 11 秒）。R3 の `describe` の `before` で作った導入済みリポジトリは一度も使われずに消えていた。
+- 確認日: 2026-12-16（件数: 1）
