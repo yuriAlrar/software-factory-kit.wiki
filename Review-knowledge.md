@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（12 項目）
+## 目次（14 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（4 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -17,9 +17,11 @@
   - [GN-003](Review-knowledge-general#gn-003) 設定ファイル由来の値をそのまま `.map()` せず、診断処理の `catch` を無言で終わらせない
   - [GN-004](Review-knowledge-general#gn-004) ESM CLI の終了コードは `process.exitCode` に代入する（`process.exit` は stdout を切り落としうる）
   - [GN-005](Review-knowledge-general#gn-005) 「判定できない」と「不一致」を分けて報告する（比較の前提が崩れていないか先に確かめる）
-- [テストコード](Review-knowledge-testing)（3 項目）
+- [テストコード](Review-knowledge-testing)（4 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
   - [TS-003](Review-knowledge-testing#ts-003) フック（`harness/hooks/**`）の挙動を変えたら、ディスパッチャ経由の契約テストで出力を固定する
-- [セキュリティ](Review-knowledge-security)（0 項目）
+  - [TS-004](Review-knowledge-testing#ts-004) CLI の結合テストで `install.sh` による導入を `it` ごとに繰り返さない（1 ファイルで全体の時間を支配しない）
+- [セキュリティ](Review-knowledge-security)（1 項目）
+  - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
 - [パフォーマンス](Review-knowledge-performance)（0 項目）
