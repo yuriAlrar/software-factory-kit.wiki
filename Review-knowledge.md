@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（44 項目）
+## 目次（47 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（7 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -14,7 +14,7 @@
   - [PR-005](Review-knowledge-project-rules#pr-005) `reusable-policy.yml` は全導入先が `@main` で呼ぶので、入力・出力・実行環境の後方互換と「導入先の中身で変わる既定値」を確かめる
   - [PR-006](Review-knowledge-project-rules#pr-006) 導入先のファイルを消す・上書きする処理は、git の追跡を確かめ、「確かめられない」ときの倒し方を決めておく
   - [PR-007](Review-knowledge-project-rules#pr-007) ハーネスの手順（`process.md` の手順 1〜7・担当の段階）を変えたら、要約と「手順 N へ戻る」の参照も揃える
-- [一般的なコーディング規則](Review-knowledge-general)（14 項目）
+- [一般的なコーディング規則](Review-knowledge-general)（17 項目）
   - [GN-001](Review-knowledge-general#gn-001) ESM スクリプトの「直接実行の判定」は `fileURLToPath(import.meta.url)` で比較する
   - [GN-002](Review-knowledge-general#gn-002) 別の関数が作った表示用の文章を正規表現で削って再利用しない
   - [GN-003](Review-knowledge-general#gn-003) 設定ファイル由来の値をそのまま `.map()` せず、診断処理の `catch` を無言で終わらせない
@@ -29,6 +29,9 @@
   - [GN-012](Review-knowledge-general#gn-012) 同じ字句解析（引用符・ヒアドキュメントの状態の持ち方）を複数のファイルに写して持たない
   - [GN-013](Review-knowledge-general#gn-013) `LC_ALL=C` の bash で `${#x}` を「文字数」として使わない（バイト数になる）
   - [GN-014](Review-knowledge-general#gn-014) 時間で打ち切る外部コマンド（`git ls-remote` など）は、対話の入力待ちと、打ち切った後に残る子プロセスも塞ぐ
+  - [GN-015](Review-knowledge-general#gn-015) 出力を出さない契約の bash で、`cmd > file 2>/dev/null` を「書けなくても黙る」書き方として使わない
+  - [GN-016](Review-knowledge-general#gn-016) 自前のロックファイルは「取れない（作れない）」と「使用中」を分け、古いロックの判定から削除までの間に他人が取り直す競合と、`kill -0` の権限エラーを考える
+  - [GN-017](Review-knowledge-general#gn-017) bash で外から来た数字（環境変数・設定）を `$(( ))` や `-lt` に入れるときは、先頭の 0 を 8 進数として読ませない（`10#` を付ける）
 - [テストコード](Review-knowledge-testing)（10 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
