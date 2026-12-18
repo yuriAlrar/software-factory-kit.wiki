@@ -45,7 +45,8 @@
 - 例: #35 レビュー 2 回目。`scripts/doctor-deps.mjs` を足したが `CLAUDE.md:30` の `scripts/` の列挙に入っていなかった（`README.md`・`docs/config-reference.md`・`docs/onboarding.md` は更新済み）。
 - 例: #35 レビュー 3 回目。`CLAUDE.md:30` に追記され、`chmod +x`（§4）と `sync/deploy.sh` の配布対象（`scripts` ディレクトリ丸ごと）も満たしていることを確認した。
 - 例: #57 レビュー 1 回目。`sync/git-entry.sh` が §2 の `sync/` の列挙に無く、拡張子の無い新しいシェル `templates/sfk/hook-relay` が §3 の構文チェックの `find`（`*.sh`・`bin/sfk`・`templates/sfk/sfk`・`templates/githooks/*`）と §4 の実行権限の列挙から漏れていた。**拡張子の無いシェルを足したら §3・§4 のパス列挙も見る**。
-- 確認日: 2026-12-18（件数: 2）
+- 例: #62（3 つ目の版）レビュー 1 回目。`scripts/sfk-commit.sh` と `bin/sfk commit` を足したが、ルート `CLAUDE.md:30` の `scripts/` の列挙と `README.md:60-67` の `.sfk/sfk` の一覧に入っていなかった。`docs/onboarding.md:117` の「エージェントのコミットも止まります」も、`core.hooksPath` を固定する `sfk commit` では事実と合わなくなった。
+- 確認日: 2026-12-19（件数: 3）
 
 ### PR-005
 
