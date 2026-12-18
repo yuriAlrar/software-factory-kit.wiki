@@ -5,12 +5,13 @@
 **設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える**
 
 - 重さ: 必須
-- 見るところ: `scripts/config.mjs` の `DEFAULT_CONFIG` / `templates/sfk/config.json` / `templates/sfk/presets/*.json` / `docs/config-reference.md`。プリセットごとに既定値を空にするなら、その理由が issue か注記にあるか。
+- 見るところ: `scripts/config.mjs` の `DEFAULT_CONFIG` / `templates/sfk/config.json` / `templates/sfk/presets/*.json` / `docs/config-reference.md` / `scripts/doctor-config.mjs` の `CONFIG_SCHEMA`（#4 以降。doctor の型の検査の表）。プリセットごとに既定値を空にするなら、その理由が issue か注記にあるか。
 - なぜ: 1 箇所でも欠けると、導入先 PJ で機能が無言で無効になる（`DEFAULT_CONFIG` が空配列を補うため、エラーにならず気づけない）。
 - 例: #35 レビュー 1 回目。`deps` ブロックは 4 箇所揃っていたが、`monorepo.json` の `sharedDirs` だけが空で、同時に配る `templates/orca/orca.yaml` の `sharedDirectories: [node_modules]` と食い違い、monorepo PJ では D1〜D4 の診断が全く働かない状態だった。
 - 例: #35 レビュー 2 回目。`monorepo`・`python` の `sharedDirs` は「空のまま」をユーザーが選び、`docs/config-reference.md` にプリセット別の既定値と理由の表、および「空のままだと検知が働かない」注意を明記して決着した（空にするなら理由を文書に残す、が結論）。
 - 例: #57 レビュー 1 回目。`worktree.include` をテンプレート・プリセット 3 つ・`docs/config-reference.md` には足したが、`scripts/config.mjs` の `DEFAULT_CONFIG` に入っていなかった（読むのが bash の jq だけでも、JS 側の既定値の正本として揃える）。
-- 確認日: 2026-12-18（件数: 2）
+- 例: #4 レビュー 1 回目。doctor の型の検査のため `CONFIG_SCHEMA` に `docs/config-reference.md` の表を写した（今回は全キー一致を確認）。揃える箇所が 5 つになったので、表と `CONFIG_SCHEMA` のキー集合を突き合わせるテストがあると抜けを機械で捕まえられる。
+- 確認日: 2026-12-18（件数: 3）
 
 ### PR-002
 
