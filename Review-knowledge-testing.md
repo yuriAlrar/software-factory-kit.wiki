@@ -43,7 +43,8 @@
 - 見るところ: `tests/*.test.mjs` で一時リポジトリに `install.sh` を流すヘルパー（`installedRepo()` など）を、`it` のたびに呼んでいないか。設定だけを変えれば済むテストは、`before` で 1 回導入し、各 `it` で `.sfk/config.json`・`.sfk/.manifest` を書き換える形で足りる。使われずに消える `before` の導入が残っていないか。
 - なぜ: `npm test` は `node --test tests/*.test.mjs` でファイル単位に並列で走るため、最も遅い 1 ファイルが全体の時間になる。ルート `CLAUDE.md` §3 は全件を「約 10 秒」としており、pre-commit の全件テストの待ちが伸びると、作業中のテストを省く動機になる。
 - 例: #47 レビュー 1 回目、`tests/protected-paths.test.mjs` は R3・R4 の約 20 件で毎回 `installedRepo()` を呼び、ファイル単体で約 45 秒・`npm test` 全体も約 45 秒になった（同時に動く `tests/hooks.test.mjs` は約 11 秒）。R3 の `describe` の `before` で作った導入済みリポジトリは一度も使われずに消えていた。
-- 確認日: 2026-12-16（件数: 1）
+- 例: #57 レビュー 1 回目、`tests/worktree-sync.test.mjs` は導入を `before` で 1 回にし各 `it` で写す形（良い形）だったが、103 件を 1 ファイルで順に流すため単体で約 116 秒かかった（各 `it` が repo の写し・`git worktree add`・`sync.sh` を流す）。導入の繰り返しを避けても、**1 ファイルの件数が多ければ分割するか `describe` 単位で並列にする**。
+- 確認日: 2026-12-18（件数: 2）
 
 ### TS-005
 

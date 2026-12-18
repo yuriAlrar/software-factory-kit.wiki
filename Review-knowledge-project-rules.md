@@ -9,7 +9,8 @@
 - なぜ: 1 箇所でも欠けると、導入先 PJ で機能が無言で無効になる（`DEFAULT_CONFIG` が空配列を補うため、エラーにならず気づけない）。
 - 例: #35 レビュー 1 回目。`deps` ブロックは 4 箇所揃っていたが、`monorepo.json` の `sharedDirs` だけが空で、同時に配る `templates/orca/orca.yaml` の `sharedDirectories: [node_modules]` と食い違い、monorepo PJ では D1〜D4 の診断が全く働かない状態だった。
 - 例: #35 レビュー 2 回目。`monorepo`・`python` の `sharedDirs` は「空のまま」をユーザーが選び、`docs/config-reference.md` にプリセット別の既定値と理由の表、および「空のままだと検知が働かない」注意を明記して決着した（空にするなら理由を文書に残す、が結論）。
-- 確認日: 2026-12-14（件数: 1）
+- 例: #57 レビュー 1 回目。`worktree.include` をテンプレート・プリセット 3 つ・`docs/config-reference.md` には足したが、`scripts/config.mjs` の `DEFAULT_CONFIG` に入っていなかった（読むのが bash の jq だけでも、JS 側の既定値の正本として揃える）。
+- 確認日: 2026-12-18（件数: 2）
 
 ### PR-002
 
@@ -42,4 +43,5 @@
 - なぜ: §2 の一覧は担当エージェントが置き場所を決めるときの唯一の手がかりで、抜けると次の変更で置き場所が散る。設定キーの 4 箇所（PR-001）と同じ「同時に直す箇所」の一つ。
 - 例: #35 レビュー 2 回目。`scripts/doctor-deps.mjs` を足したが `CLAUDE.md:30` の `scripts/` の列挙に入っていなかった（`README.md`・`docs/config-reference.md`・`docs/onboarding.md` は更新済み）。
 - 例: #35 レビュー 3 回目。`CLAUDE.md:30` に追記され、`chmod +x`（§4）と `sync/deploy.sh` の配布対象（`scripts` ディレクトリ丸ごと）も満たしていることを確認した。
-- 確認日: 2026-12-14（件数: 1）
+- 例: #57 レビュー 1 回目。`sync/git-entry.sh` が §2 の `sync/` の列挙に無く、拡張子の無い新しいシェル `templates/sfk/hook-relay` が §3 の構文チェックの `find`（`*.sh`・`bin/sfk`・`templates/sfk/sfk`・`templates/githooks/*`）と §4 の実行権限の列挙から漏れていた。**拡張子の無いシェルを足したら §3・§4 のパス列挙も見る**。
+- 確認日: 2026-12-18（件数: 2）
