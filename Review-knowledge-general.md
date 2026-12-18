@@ -149,5 +149,6 @@
 - 見るところ: 同期・フックなどフェイルオープンの経路で、`( cmd ) & sleep N; kill` の形で外部コマンドに時間の上限を付けている箇所。`git` の https なら `GIT_TERMINAL_PROMPT=0`（認証を聞かない）を付けているか。`kill` が届くのはそのプロセスだけで、子（`git-remote-https` など）や偽物の中の `sleep` が残らないか（プロセスグループで止める・コマンド自身の時間制限 `-c http.lowSpeedLimit=… -c http.lowSpeedTime=…` を併せる）。
 - なぜ: 取得元が非公開・名前の誤りのとき、`git` は端末に「Username for 'https://github.com':」を出して入力を待つ。上限で切れても、利用者の端末に問いが残り、打ち込んだ文字が次のコマンドに流れる。打ち切った後の子プロセスは、ネットワークが悪いと長く残り、同期のたびに増える。
 - 例: #73 レビュー 1 回目、`sync/sync.sh` の `ls_remote_tags`（5 秒で `kill`）。`GIT_TERMINAL_PROMPT` が無く、`kill` は `exec` した `git` だけに届く。テストの偽の `git` の `sleep 14` も同じ理由で残った。
+- 例: #73 レビュー 2 回目、`GIT_TERMINAL_PROMPT=0` と速度の下限（`http.lowSpeedLimit`/`Time`）が入り、子は `pgrep -P` でたどって止める形になった。ただし速度の下限を `GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=…` で渡したため、利用者が環境変数で渡している git の設定（`GIT_CONFIG_COUNT`・`KEY_n`。プロキシや `url.<base>.insteadOf` など）をそのコマンドでは消してしまう。足すだけなら `git -c <key>=<value>` を使う（`GIT_CONFIG_PARAMETERS` に積まれ、既存の値を消さない）。また `pgrep` はサンドボックスの中など一覧を取れない環境で失敗する（macOS の Seatbelt で `Cannot get process list`）。その場合は親だけを止める形に落ちるので、子を確実に終わらせるのはコマンド自身の時間制限（速度の下限）のほうになる。
 - 確認日: 2026-12-19（件数: 1）
 
