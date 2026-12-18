@@ -51,6 +51,7 @@
 - なぜ: 原因と違う案内が出ると、利用者は存在しない原因（「依存が変わった」等）を探して時間を失う。偽の安心（TS-002）の裏返しで、偽の警告も検知の信頼を落とす。
 - 例: #35 レビュー 3 回目、`scripts/doctor-deps.mjs` の D3。`<store>/node_modules` のような中央ストアへのリンクはサフィックスが一致するためリンク元として解決され、ストア側に `package.json` が無いだけで「リンクを張った後にどちらかのブランチで依存が変わっています」と出た（実測）。片側が全件欠落しているときは「割り出せない」側に寄せるのが正しい。
 - 例: #4 レビュー 1 回目、`scripts/doctor-config.mjs` の `splitCommand`・`leadingCommand`・`npmScriptRefs`。設定のコマンド文字列を空白で語に分けるだけなので、`(cd web && npm run build)` で「npm スクリプト `build)` が無い」「コマンド `(cd` が見つからない」、`~/bin/x`・`$HOME/bin/x` で「見つからない」の WARN が出た（シェルなら動く。実測）。**自前の語分けで読めない形（`(`・`{`・予約語・`~`・`$`・バッククォート・閉じない引用符）は「不一致」でなく「確かめられない」（INFO）に倒す**。ガード側の同じ問題は SC-002（あちらは拒否側に倒す）。
+- 例: #4 レビュー 2 回目、`isOpaqueWord` で `~`・`$`・バッククォート・先頭の `(`/`{`・末尾の `)`/`}`・閉じない引用符を「読めない」とし、`(cd` は `cd` と読む形に直った。素直なタイプミス（`npm run tset`・`npm run "tset"`）は WARN のまま残ることを実測で確認（良い形: 読めない語の印は語単位で付け、広げすぎない）。残りは `time npm run x`・`if …; then npm run x` のように先頭が npm でない区切りの npm を黙って見ない点（WARN の誤りではないが INFO も出ない）。
 - 確認日: 2026-12-18（件数: 2）
 
 ### GN-006
@@ -75,6 +76,7 @@
 - 例: #57 レビュー 2 回目、`hook-relay` は `git worktree list --porcelain` の 1 行目（bare を除く）に揃ったが、`sync/sync.sh` の `run_git_entry` に 3 つ目の求め方（bare を除かない）が増えた。今の使い方では無害だが、定義の正本を 1 つにしないと再びずれる。
 - 例: #66 レビュー 1 回目、「導入先の git が追跡しているか」を `sync/deploy.sh` は新しい `is_git_tracked`（`--literal-pathspecs` と `--` 付き）で、`sync/git-entry.sh:207` は `--literal-pathspecs` 無し、`:264` は `ls-files | head -1` で、`sync/init.sh`・`bin/sfk doctor` は一括の `ls-files` で求めている。同じ問いの書き方が 4 通りある（今は対象が固定名なので無害）。
 - 例: #4 レビュー 1 回目、「Wiki の対象リポジトリ」を `scripts/review-knowledge.mjs` は origin の URL（`repoSlugOf`）で、`scripts/doctor-config.mjs` の R4 は引数なしの `gh repo view`（gh の既定リポジトリ解決。`upstream` リモートや `gh repo set-default` を優先しうる）で求めていた。フォーク構成では doctor が別リポジトリの Wiki を見る。
+- 例: #4 レビュー 2 回目、R4 が origin の URL から `owner/repo` を取る `repoNameOf`（`scripts/doctor-config.mjs`）を新設したが、`scripts/review-knowledge.mjs` の `repoSlugOf` と同じ正規表現を写していた。片方だけ直すと再びずれるので、一方を他方から呼ぶ形に寄せる。
 - 確認日: 2026-12-18（件数: 3）
 
 ### GN-008
@@ -95,4 +97,14 @@
 - 見るところ: `scripts/**/*.mjs` で Markdown の見出しや項目を行ごとに拾う処理（Wiki の項目、保守する仕様書の要件など）。`/^\s*(```|~~~)/` に合ったら `inFence = !inFence` のように、記号の種類と長さを区別せずに反転していないか。
 - なぜ: ```` ``` ```` のブロックの中に `~~~` の行（またはその逆、4 つ以上のバッククォートで囲んだ中の ```` ``` ````）があると、そこでブロックが閉じたと見なされ、ブロックの中の `### <ID>` を見出しとして拾う・本物の見出しを見落とす。GitHub の表示とずれるので、書いた人は気付けない。
 - 例: #42 レビュー 1 回目、`scripts/review-knowledge.mjs:94-97` の `extractItem`。`### GN-001` の中に ```` ```md ```` → `~~~` → `### GN-002` → ```` ``` ```` を置くと、`wiki item GN-002` がブロック内の行から抜き出し始めた（実測）。今の Wiki には該当する書き方は無い。
+- 確認日: 2026-12-18（件数: 1）
+
+### GN-010
+
+**`gh` に `owner/repo` を明示して渡すときは、origin のホストも落とさない（`HOST/OWNER/REPO` か `GH_HOST`）**
+
+- 重さ: 推奨
+- 見るところ: origin の URL から `owner/repo` だけを取り出して `gh repo view <owner/repo>`・`gh api repos/<owner/repo>`・`gh -R` に渡している箇所。URL のホスト（`github.com` 以外の GitHub Enterprise など）を捨てていないか。
+- なぜ: 引数なしの `gh` は git の remote からホストごと解決するが、`owner/repo` だけを渡すと既定ホスト（`github.com`）を見る。GHE の導入先では「見つからない」（INFO で済む）か、同名の別リポジトリの答えを使って誤った WARN・OK を出す。Wiki の clone（`scripts/review-knowledge.mjs`）は origin の URL をそのまま使うのでホストに依存しておらず、診断だけがずれる。
+- 例: #4 レビュー 2 回目、`scripts/doctor-config.mjs` の `checkWiki` が `repoNameOf`（`git@ghe.example.com:org/repo.git` → `org/repo`）を `gh repo view` に渡していた（フォーク対策で `owner/repo` を明示した直しの副作用）。
 - 確認日: 2026-12-18（件数: 1）

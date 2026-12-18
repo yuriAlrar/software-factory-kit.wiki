@@ -86,4 +86,5 @@
 - 見るところ: 診断・フックが `gh`・`curl` などを既定で呼ぶようになったとき、その要件以外のテスト（型・パスの検査など）で、テンプレートの設定（`wiki.enabled: true` 等）をそのまま使って本物の CLI を起動していないか。`cleanEnv` が `GH_*`（`GH_REPO`・`GH_HOST`・`GH_TOKEN`）を残していないか。
 - なぜ: ルート `CLAUDE.md` §4「テストの隔離」は実 GitHub ネットワークに依存させないことを求める。結果を見ていないテストでも、開発者の環境変数や gh の設定次第でネットワークに出て、遅さ・揺らぎの元になる。
 - 例: #4 レビュー 1 回目、`tests/doctor-config.test.mjs` の「#4 R7: 型がすべて合っていれば」が `templates/sfk/config.json`（`wiki.enabled: true`）をそのまま使い、R4 の本物の `gh repo view` を起動していた（origin がローカルの bare なので今は手元で失敗するだけ）。`SFK_OFFLINE=1` か `wiki.enabled: false` を重ねれば塞げる。
+- 例: #4 レビュー 2 回目、`SFK_OFFLINE=1` を重ね、`cleanEnv` が `GH_*`・`GITHUB_TOKEN` も除くように直った。gh を呼ぶ経路のテストは偽の gh を PATH の先頭に置き、呼ばれた引数を記録して確かめている（良い形）。
 - 確認日: 2026-12-18（件数: 1）
