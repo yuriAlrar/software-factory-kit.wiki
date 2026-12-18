@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（31 項目）
+## 目次（32 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（7 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -14,7 +14,7 @@
   - [PR-005](Review-knowledge-project-rules#pr-005) `reusable-policy.yml` は全導入先が `@main` で呼ぶので、入力・出力・実行環境の後方互換と「導入先の中身で変わる既定値」を確かめる
   - [PR-006](Review-knowledge-project-rules#pr-006) 導入先のファイルを消す・上書きする処理は、git の追跡を確かめ、「確かめられない」ときの倒し方を決めておく
   - [PR-007](Review-knowledge-project-rules#pr-007) ハーネスの手順（`process.md` の手順 1〜7・担当の段階）を変えたら、要約と「手順 N へ戻る」の参照も揃える
-- [一般的なコーディング規則](Review-knowledge-general)（9 項目）
+- [一般的なコーディング規則](Review-knowledge-general)（10 項目）
   - [GN-001](Review-knowledge-general#gn-001) ESM スクリプトの「直接実行の判定」は `fileURLToPath(import.meta.url)` で比較する
   - [GN-002](Review-knowledge-general#gn-002) 別の関数が作った表示用の文章を正規表現で削って再利用しない
   - [GN-003](Review-knowledge-general#gn-003) 設定ファイル由来の値をそのまま `.map()` せず、診断処理の `catch` を無言で終わらせない
@@ -24,6 +24,7 @@
   - [GN-007](Review-knowledge-general#gn-007) 同じ用語（「親のチェックアウト」など）を、ファイルごとに別の方法で求めない
   - [GN-008](Review-knowledge-general#gn-008) git の出力を組み合わせるときは、サブコマンドごとのパスの基準（トップレベル基準か cwd 基準か）を揃える
   - [GN-009](Review-knowledge-general#gn-009) Markdown を行単位で読む自前の処理は、コードブロックを「開始と同じ記号・同じ長さ以上」で閉じる
+  - [GN-010](Review-knowledge-general#gn-010) `gh` に `owner/repo` を明示して渡すときは、origin のホストも落とさない（`HOST/OWNER/REPO` か `GH_HOST`）
 - [テストコード](Review-knowledge-testing)（8 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
