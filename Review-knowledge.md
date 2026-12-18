@@ -30,7 +30,7 @@
   - [TS-004](Review-knowledge-testing#ts-004) CLI の結合テストで `install.sh` による導入を `it` ごとに繰り返さない（1 ファイルで全体の時間を支配しない）
   - [TS-005](Review-knowledge-testing#ts-005) 期待値を決められる入力で、「どちらでもよい」マッチャーを使わない
   - [TS-006](Review-knowledge-testing#ts-006) 優先順のある決め方（引数 → 設定 → 既定など）は、上位と下位が食い違う入力で順を固定する
-  - [TS-006](Review-knowledge-testing#ts-006) 文書（エージェント定義・README など）を要件とするテストは、文の言い回しではなく、手順に欠かせない語の有無と順序で確かめる
+  - [TS-007](Review-knowledge-testing#ts-007) 文書（エージェント定義・README など）を要件とするテストは、文の言い回しではなく、手順に欠かせない語の有無と順序で確かめる
 - [セキュリティ](Review-knowledge-security)（5 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
