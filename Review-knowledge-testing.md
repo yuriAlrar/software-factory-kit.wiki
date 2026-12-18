@@ -47,7 +47,8 @@
 - 例: #47 レビュー 1 回目、`tests/protected-paths.test.mjs` は R3・R4 の約 20 件で毎回 `installedRepo()` を呼び、ファイル単体で約 45 秒・`npm test` 全体も約 45 秒になった（同時に動く `tests/hooks.test.mjs` は約 11 秒）。R3 の `describe` の `before` で作った導入済みリポジトリは一度も使われずに消えていた。
 - 例: #57 レビュー 1 回目、`tests/worktree-sync.test.mjs` は導入を `before` で 1 回にし各 `it` で写す形（良い形）だったが、103 件を 1 ファイルで順に流すため単体で約 116 秒かかった（各 `it` が repo の写し・`git worktree add`・`sync.sh` を流す）。導入の繰り返しを避けても、**1 ファイルの件数が多ければ分割するか `describe` 単位で並列にする**。
 - 例: #62（作り直し）レビュー 1 回目、`tests/guard-git-commit-*.test.mjs` の 7 ファイル（466 件）。各ファイルが並列度 8 で bash を起動し、比較テストは全入力を新旧の両方に流す（要件ごとのファイルと同じ入力を新ガードに 2 度流す）。手元（8 コア）で全件 `npm test` が 52 秒から 67 秒に延びた（実測）。
-- 確認日: 2026-12-19（件数: 3）
+- 例: #73 レビュー 1 回目、同期の版（R6・R11）のテストを 8 ファイルに分けたが、`tests/version-sync-remote-timing.test.mjs` は 10 件それぞれで導入済みの写しを作り `sync.sh` を 2 回ずつ流して単体約 30 秒、`version-sync-timeout.test.mjs` は 5 秒の打ち切りを待つ 2 件を順に流して約 21 秒。`version-sync-local-b.test.mjs` には同じ `it`（L07・L08）が 2 回ずつ写されていた。全件 `npm test` が約 60 秒から約 107 秒に延びた（#49）。待つだけの `it` は `describe(..., { concurrency: true })` で重ねる。
+- 確認日: 2026-12-19（件数: 4）
 
 ### TS-005
 
@@ -90,3 +91,13 @@
 - 例: #4 レビュー 1 回目、`tests/doctor-config.test.mjs` の「#4 R7: 型がすべて合っていれば」が `templates/sfk/config.json`（`wiki.enabled: true`）をそのまま使い、R4 の本物の `gh repo view` を起動していた（origin がローカルの bare なので今は手元で失敗するだけ）。`SFK_OFFLINE=1` か `wiki.enabled: false` を重ねれば塞げる。
 - 例: #4 レビュー 2 回目、`SFK_OFFLINE=1` を重ね、`cleanEnv` が `GH_*`・`GITHUB_TOKEN` も除くように直った。gh を呼ぶ経路のテストは偽の gh を PATH の先頭に置き、呼ばれた引数を記録して確かめている（良い形）。
 - 確認日: 2026-12-18（件数: 1）
+
+### TS-009
+
+**外部 CLI の偽物は、本体が渡す加工のオプション（`--jq`・`--template`・`--format` など）を読み捨てず、本物と同じ形の生データに適用する**
+
+- 重さ: 推奨
+- 見るところ: `gh api ... --jq '<式>'` のように、出力の加工を CLI 側に任せている箇所と、そのテストの偽の CLI。偽物が `--jq` を引数ごと読み飛ばし、加工後の形（`名前 sha` の行など）をそのまま返していないか。
+- なぜ: 加工の式（`.commit.sha` などのキー名・`.[]` の有無）を間違えても、偽物が「加工済みの正しい答え」を返すのでテストが通り、本番で初めて空の一覧になる。空の一覧は「タグ無し」「該当なし」など正常な分岐に吸われて気づけない。偽物には API と同じ形の JSON を持たせ、受けた `--jq` を本物の `jq` に通して返す（`--paginate` はページごとに適用）。
+- 例: #73 レビュー 1 回目、`tests/helpers/version.mjs` の偽の `gh` は `repos/<repo>/tags` に対して `--jq` を飛ばし、`名前 sha` の行を直接返していた。`.github/scripts/tag-version.sh:150` の `--jq '.[] | "\(.name) \(.commit.sha)"'` は一度も評価されていない（PR の一覧は本体が自分で `jq` にかけるので、こちらは確かめられていた）。
+- 確認日: 2026-12-19（件数: 1）
