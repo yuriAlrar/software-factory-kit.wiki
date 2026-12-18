@@ -72,7 +72,8 @@
 - なぜ: 普段の構成では一致するので気づけず、`--separate-git-dir` などの構成でだけ片方が別の場所を指し、無言で処理が飛ぶ。共通の関数に寄せるか、少なくとも定義どおりの求め方に揃える。
 - 例: #57 レビュー 1 回目、`templates/sfk/hook-relay:44-50` は親を `dirname <git-common-dir>` で求め、`sync/git-entry.sh:232-240`・`sync/sync.sh` は `git worktree list` の 1 行目で求めていた。
 - 例: #57 レビュー 2 回目、`hook-relay` は `git worktree list --porcelain` の 1 行目（bare を除く）に揃ったが、`sync/sync.sh` の `run_git_entry` に 3 つ目の求め方（bare を除かない）が増えた。今の使い方では無害だが、定義の正本を 1 つにしないと再びずれる。
-- 確認日: 2026-12-18（件数: 1）
+- 例: #66 レビュー 1 回目、「導入先の git が追跡しているか」を `sync/deploy.sh` は新しい `is_git_tracked`（`--literal-pathspecs` と `--` 付き）で、`sync/git-entry.sh:207` は `--literal-pathspecs` 無し、`:264` は `ls-files | head -1` で、`sync/init.sh`・`bin/sfk doctor` は一括の `ls-files` で求めている。同じ問いの書き方が 4 通りある（今は対象が固定名なので無害）。
+- 確認日: 2026-12-18（件数: 2）
 
 ### GN-008
 
