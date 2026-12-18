@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（22 項目）
+## 目次（24 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（5 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -27,9 +27,11 @@
   - [TS-003](Review-knowledge-testing#ts-003) フック（`harness/hooks/**`）の挙動を変えたら、ディスパッチャ経由の契約テストで出力を固定する
   - [TS-004](Review-knowledge-testing#ts-004) CLI の結合テストで `install.sh` による導入を `it` ごとに繰り返さない（1 ファイルで全体の時間を支配しない）
   - [TS-005](Review-knowledge-testing#ts-005) 期待値を決められる入力で、「どちらでもよい」マッチャーを使わない
-- [セキュリティ](Review-knowledge-security)（3 項目）
+- [セキュリティ](Review-knowledge-security)（5 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
   - [SC-003](Review-knowledge-security#sc-003) ガードで「判定できない」ときに許可へ倒す例外を作るなら、その例外が保護対象の名前を通さないか確かめる
+  - [SC-004](Review-knowledge-security#sc-004) ガードがコマンド文字列からオプションの値を取り出すときは、そのコマンドが実際に使う値と同じものを選ぶ（重複は最後・引用符の中の語は拾わない）
+  - [SC-005](Review-knowledge-security#sc-005) フックの拒否理由に、環境変数を展開した値をそのまま載せない
 - [パフォーマンス](Review-knowledge-performance)（1 項目）
   - [PF-001](Review-knowledge-performance#pf-001) 候補の数に上限を設けたら、上限を超えた後は計算を打ち切る（入力の長さに比例して増え続けさせない）
