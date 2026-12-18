@@ -73,3 +73,13 @@
 - 例: #57 レビュー 1 回目、`templates/sfk/hook-relay:44-50` は親を `dirname <git-common-dir>` で求め、`sync/git-entry.sh:232-240`・`sync/sync.sh` は `git worktree list` の 1 行目で求めていた。
 - 例: #57 レビュー 2 回目、`hook-relay` は `git worktree list --porcelain` の 1 行目（bare を除く）に揃ったが、`sync/sync.sh` の `run_git_entry` に 3 つ目の求め方（bare を除かない）が増えた。今の使い方では無害だが、定義の正本を 1 つにしないと再びずれる。
 - 確認日: 2026-12-18（件数: 1）
+
+### GN-008
+
+**git の出力を組み合わせるときは、サブコマンドごとのパスの基準（トップレベル基準か cwd 基準か）を揃える**
+
+- 重さ: 参考
+- 見るところ: `scripts/**/*.mjs`・シェルで、`git diff --name-status`（常にトップレベル基準）と `git ls-files`（cwd 基準。`--full-name` でトップレベル基準）など、パスの基準が違う出力を 1 つの一覧に混ぜていないか。`git()` の `cwd` が `repoRoot()`（`SFK_PROJECT_ROOT` で git のトップレベル以外を指せる）か。
+- なぜ: 普段はプロジェクトのルートが git のトップレベルと同じなので一致して気づけないが、サブディレクトリをルートにした構成でだけ、片方の出力だけが正規表現に合い、一覧の一部が無言で欠ける。
+- 例: #56 レビュー 1 回目、`scripts/policy/specs.mjs` の `collectSpecChanges(..., { worktree: true })`。`git diff` の結果（トップレベル基準）に `git ls-files --others` の結果（cwd 基準）を足しており、ルートがサブディレクトリだと追跡していないファイルだけが出る（実測: `M sub/docs/a` と `docs/new`）。
+- 確認日: 2026-12-18（件数: 1）
