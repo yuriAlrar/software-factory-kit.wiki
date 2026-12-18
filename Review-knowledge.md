@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（25 項目）
+## 目次（26 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（6 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -22,12 +22,13 @@
   - [GN-006](Review-knowledge-general#gn-006) フォールバック（代わりの置き場・親の kit など）は、同じ前提の崩れが起きうる呼び出し口すべてに効かせる
   - [GN-007](Review-knowledge-general#gn-007) 同じ用語（「親のチェックアウト」など）を、ファイルごとに別の方法で求めない
   - [GN-008](Review-knowledge-general#gn-008) git の出力を組み合わせるときは、サブコマンドごとのパスの基準（トップレベル基準か cwd 基準か）を揃える
-- [テストコード](Review-knowledge-testing)（5 項目）
+- [テストコード](Review-knowledge-testing)（6 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
   - [TS-003](Review-knowledge-testing#ts-003) フック（`harness/hooks/**`）の挙動を変えたら、ディスパッチャ経由の契約テストで出力を固定する
   - [TS-004](Review-knowledge-testing#ts-004) CLI の結合テストで `install.sh` による導入を `it` ごとに繰り返さない（1 ファイルで全体の時間を支配しない）
   - [TS-005](Review-knowledge-testing#ts-005) 期待値を決められる入力で、「どちらでもよい」マッチャーを使わない
+  - [TS-006](Review-knowledge-testing#ts-006) 優先順のある決め方（引数 → 設定 → 既定など）は、上位と下位が食い違う入力で順を固定する
 - [セキュリティ](Review-knowledge-security)（5 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
