@@ -33,7 +33,8 @@
 - 例: #35 レビュー 2 回目、R4 の実体である `harness/hooks/lib/issue-context.sh` の 1 行注入に契約テストが無く、`scripts/doctor-deps.mjs --brief` の単体・CLI テストだけだった。
 - 例: #35 レビュー 3 回目、`runDispatch('claude'|'agy', 'session-start', …)` で 4 件（注入される／されない／`deps` 未設定 PJ／AGY の protojson が壊れない）が入り、`jq --arg` 経由のエンコードまで固定された。
 - 例: #47 レビュー 1 回目、書き込みガードのマージ化に対し `tests/protected-paths.test.mjs` が `dispatch.sh` 経由で Claude（`pre-write`/`pre-bash`）と AGY（`pre-write`/`pre-command`）の両方を通し、AGY の stdout が `{decision[,reason]}` だけであることまで固定していた（良い例）。ただし前段の高速パスの穴（SC-001）を突く入力は無く、契約テストでも「正規化で同じになる別表記」を入れないと前段・後段の食い違いは捕まらない。
-- 確認日: 2026-12-16（件数: 2）
+- 例: #63 レビュー 1 回目、`tests/pre-pr-body-file.test.mjs` が `dispatch.sh` 経由で Claude（`pre-bash`）と AGY（`pre-command`）の両方を通し、`$( )` を実行しないことまで固定していた（良い例）。ただし、取り出しの食い違い（SC-004: 重複したオプション・`--body` の文章中の `-F`）を突く入力は無かった。
+- 確認日: 2026-12-18（件数: 3）
 
 ### TS-004
 
