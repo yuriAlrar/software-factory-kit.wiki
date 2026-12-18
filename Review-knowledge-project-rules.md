@@ -45,3 +45,13 @@
 - 例: #35 レビュー 3 回目。`CLAUDE.md:30` に追記され、`chmod +x`（§4）と `sync/deploy.sh` の配布対象（`scripts` ディレクトリ丸ごと）も満たしていることを確認した。
 - 例: #57 レビュー 1 回目。`sync/git-entry.sh` が §2 の `sync/` の列挙に無く、拡張子の無い新しいシェル `templates/sfk/hook-relay` が §3 の構文チェックの `find`（`*.sh`・`bin/sfk`・`templates/sfk/sfk`・`templates/githooks/*`）と §4 の実行権限の列挙から漏れていた。**拡張子の無いシェルを足したら §3・§4 のパス列挙も見る**。
 - 確認日: 2026-12-18（件数: 2）
+
+### PR-005
+
+**`reusable-policy.yml` は全導入先が `@main` で呼ぶので、入力・出力・実行環境の後方互換と「導入先の中身で変わる既定値」を確かめる**
+
+- 重さ: 必須（後方互換を壊す変更）/ 推奨（既定値の明示）
+- 見るところ: `.github/workflows/reusable-policy.yml` の `workflow_call.inputs`（名前・型・既定値）、`runs-on`、`permissions`、使うアクションの版。アクションの版を上げるときは、新しい版で**導入先リポジトリの中身（`package.json` の `packageManager` など）によって挙動が変わる既定値**が増えていないか、ランナーの最低要件（`runs-on` が `ubuntu-latest` 固定なら気にしなくてよい）、呼び出し側のトリガー（`templates/github/workflows/sfk-policy.yml` は `pull_request`）で影響する破壊的変更か。
+- なぜ: 導入先は版を固定せず `@main` を呼ぶため、ここでの変更はマージした瞬間に全導入先の全 PR へ効き、導入先側では直せない。導入先ごとに中身が違うので、sfk 自身の CI が通っても導入先で壊れうる。
+- 例: #40 レビュー 1 回目。`checkout@v7`・`setup-node@v7` へ上げるとき、入力・出力・`runs-on`・`permissions` は不変、`setup-node` の自動キャッシュ（`packageManager` が npm のとき既定で有効）は `package-manager-cache: false` で明示的に止めていた（ポリシー判定は依存を入れないので、キャッシュは無駄なうえロックファイルの有無で挙動が変わる）。良い例。
+- 確認日: 2026-12-18（件数: 1）
