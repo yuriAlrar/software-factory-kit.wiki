@@ -19,7 +19,8 @@
 - 見るところ: `String.prototype.replace` で日本語の固定文を剥がしている箇所。元の文を変えたときに静かに壊れないか。
 - なぜ: 文面を直した瞬間に剥がしに失敗し、別の文脈へ長い文章がそのまま混ざる。表示用の文章ではなく、判定に使った素データ（対象の一覧など）を持ち回る形にすれば壊れない。
 - 例: #35 レビュー 1 回目、`scripts/doctor-deps.mjs` の `briefMessage` が D1 のメッセージから固定の前置き文を正規表現で削って流用していた。
-- 確認日: 2026-12-14（件数: 1）
+- 例: #94 レビュー 1 回目、`bin/sfk` の `update` が、`upgrade-templates.mjs --apply` の表示用の行（`  - [update] .sfk/sync.sh`）を `grep` で読んで「書き換えたシム」を決めていた。表示の書式を直すと案内が黙って出なくなる。機械向けの出力（`--check --brief` と同じ形の一覧など）を足して読む。
+- 確認日: 2026-12-19（件数: 2）
 
 ### GN-003
 
@@ -150,7 +151,8 @@
 - なぜ: 取得元が非公開・名前の誤りのとき、`git` は端末に「Username for 'https://github.com':」を出して入力を待つ。上限で切れても、利用者の端末に問いが残り、打ち込んだ文字が次のコマンドに流れる。打ち切った後の子プロセスは、ネットワークが悪いと長く残り、同期のたびに増える。
 - 例: #73 レビュー 1 回目、`sync/sync.sh` の `ls_remote_tags`（5 秒で `kill`）。`GIT_TERMINAL_PROMPT` が無く、`kill` は `exec` した `git` だけに届く。テストの偽の `git` の `sleep 14` も同じ理由で残った。
 - 例: #73 レビュー 2 回目、`GIT_TERMINAL_PROMPT=0` と速度の下限（`http.lowSpeedLimit`/`Time`）が入り、子は `pgrep -P` でたどって止める形になった。ただし速度の下限を `GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=…` で渡したため、利用者が環境変数で渡している git の設定（`GIT_CONFIG_COUNT`・`KEY_n`。プロキシや `url.<base>.insteadOf` など）をそのコマンドでは消してしまう。足すだけなら `git -c <key>=<value>` を使う（`GIT_CONFIG_PARAMETERS` に積まれ、既存の値を消さない）。また `pgrep` はサンドボックスの中など一覧を取れない環境で失敗する（macOS の Seatbelt で `Cannot get process list`）。その場合は親だけを止める形に落ちるので、子を確実に終わらせるのはコマンド自身の時間制限（速度の下限）のほうになる。
-- 確認日: 2026-12-19（件数: 1）
+- 例: #94 レビュー 1 回目、新しいシム `templates/sfk/sync.sh` の取得の経路が、同期の本体の古い書き方（API が取れないときの `git ls-remote https://github.com/<repo>.git`。時間の上限も `GIT_TERMINAL_PROMPT=0` も無い）をそのまま写していた。API が 404 になる非公開の `kit.repo` で、ちょうどこの代わりの経路に入る。シムは直すと全導入先のコミットが要るので、写す前に直す（PR-008）。
+- 確認日: 2026-12-19（件数: 2）
 
 
 ### GN-015
@@ -161,7 +163,8 @@
 - 見るところ: フック・同期のシェルで、書けない場所への書き込みを `printf … > "$f" 2>/dev/null || …` の形で黙らせているつもりの箇所。リダイレクトは左から順に処理されるので、`> "$f"` が失敗した時点では `2>/dev/null` はまだ効いておらず、シェル自身の「Permission denied」が標準エラーに出る。`{ printf … > "$f"; } 2>/dev/null` のように外側で包むか、`2>/dev/null` を先に書く。
 - なぜ: 裏で走る経路（標準エラーを `/dev/null` につないだ子）ではテストで気づけず、利用者の前で同じ関数を呼ぶ経路（`git worktree add` のフックなど）だけで、git の出力に sfk の内部パスを含むエラーが混ざる（ルート `CLAUDE.md` §1.4 のフェイルオープン、「何も出さず」）。
 - 例: #93 レビュー 1 回目、`templates/sfk/hook-relay` の `lock_try`（`printf … > "$tmp" 2>/dev/null`）。共通 git ディレクトリが書けないとき、作成の合図の `post-checkout` が待ちの間 0.2 秒ごとに「…/sfk-sync.lock.tmp.<pid>: Permission denied」を出した（実測）。裏の同期は標準エラーが `/dev/null` なのでテストが通っていた。
-- 確認日: 2026-12-19（件数: 1）
+- 例: #94 レビュー 1 回目、新しいシム `templates/sfk/sync.sh` の `write_status`（`{ … } > "$STATUS_FILE" 2>/dev/null`）。`--quiet --status-file <無いディレクトリ>/s` で「No such file or directory」が標準エラーに出た（実測）。同期の本体 `sync/sync.sh` の `write_status` も同じ形（#94 より前から）。
+- 確認日: 2026-12-19（件数: 2）
 
 ### GN-016
 
