@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（43 項目）
+## 目次（44 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（7 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -29,7 +29,7 @@
   - [GN-012](Review-knowledge-general#gn-012) 同じ字句解析（引用符・ヒアドキュメントの状態の持ち方）を複数のファイルに写して持たない
   - [GN-013](Review-knowledge-general#gn-013) `LC_ALL=C` の bash で `${#x}` を「文字数」として使わない（バイト数になる）
   - [GN-014](Review-knowledge-general#gn-014) 時間で打ち切る外部コマンド（`git ls-remote` など）は、対話の入力待ちと、打ち切った後に残る子プロセスも塞ぐ
-- [テストコード](Review-knowledge-testing)（9 項目）
+- [テストコード](Review-knowledge-testing)（10 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
   - [TS-003](Review-knowledge-testing#ts-003) フック（`harness/hooks/**`）の挙動を変えたら、ディスパッチャ経由の契約テストで出力を固定する
@@ -39,6 +39,7 @@
   - [TS-007](Review-knowledge-testing#ts-007) 文書（エージェント定義・README など）を要件とするテストは、文の言い回しではなく、手順に欠かせない語の有無と順序で確かめる
   - [TS-008](Review-knowledge-testing#ts-008) 外部 CLI（`gh` など）を呼ぶ経路は、その要件を確かめるテスト以外でも偽物か無効化で塞ぐ
   - [TS-009](Review-knowledge-testing#ts-009) 外部 CLI の偽物は、本体が渡す加工のオプション（`--jq`・`--template`・`--format` など）を読み捨てず、本物と同じ形の生データに適用する
+  - [TS-010](Review-knowledge-testing#ts-010) 時間の上限を確かめるテストを負荷に強くするときは、上限を緩めずに「同時に流した比較対象との差」や印で見る
 - [セキュリティ](Review-knowledge-security)（11 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
