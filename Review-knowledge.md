@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（39 項目）
+## 目次（40 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（7 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -37,7 +37,7 @@
   - [TS-006](Review-knowledge-testing#ts-006) 優先順のある決め方（引数 → 設定 → 既定など）は、上位と下位が食い違う入力で順を固定する
   - [TS-007](Review-knowledge-testing#ts-007) 文書（エージェント定義・README など）を要件とするテストは、文の言い回しではなく、手順に欠かせない語の有無と順序で確かめる
   - [TS-008](Review-knowledge-testing#ts-008) 外部 CLI（`gh` など）を呼ぶ経路は、その要件を確かめるテスト以外でも偽物か無効化で塞ぐ
-- [セキュリティ](Review-knowledge-security)（9 項目）
+- [セキュリティ](Review-knowledge-security)（10 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
   - [SC-003](Review-knowledge-security#sc-003) ガードで「判定できない」ときに許可へ倒す例外を作るなら、その例外が保護対象の名前を通さないか確かめる
@@ -47,6 +47,7 @@
   - [SC-007](Review-knowledge-security#sc-007) 引用符で囲まない展開（`$X`・`$(…)`）は、値の位置にあっても語の数を変えうるので、オプションの位置を決めたことにしない
   - [SC-008](Review-knowledge-security#sc-008) 自前でコマンドを語に分けるときは、区切りを bash と同じ（空白とタブ）にし、bash が区切らない文字で区切らない
   - [SC-009](Review-knowledge-security#sc-009) 自前でオプションを読み飛ばしてサブコマンドや値の位置を決めるときは、知らないオプションを「値を取らない」として飛ばさない
+  - [SC-010](Review-knowledge-security#sc-010) 引用符を外して語を照合する前処理は、`$'…'`・`$"…"` の `$` も扱う（引用符だけ外すと別の語になる）
 - [パフォーマンス](Review-knowledge-performance)（2 項目）
   - [PF-001](Review-knowledge-performance#pf-001) 候補の数に上限を設けたら、上限を超えた後は計算を打ち切る（入力の長さに比例して増え続けさせない）
   - [PF-002](Review-knowledge-performance#pf-002) bash で「残りの文字列を先頭から削りながら」読むと、特別な文字の数 × 文字列の長さで遅くなる
