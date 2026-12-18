@@ -54,7 +54,8 @@
 - 見るところ: `.github/workflows/reusable-policy.yml` の `workflow_call.inputs`（名前・型・既定値）、`runs-on`、`permissions`、使うアクションの版。アクションの版を上げるときは、新しい版で**導入先リポジトリの中身（`package.json` の `packageManager` など）によって挙動が変わる既定値**が増えていないか、ランナーの最低要件（`runs-on` が `ubuntu-latest` 固定なら気にしなくてよい）、呼び出し側のトリガー（`templates/github/workflows/sfk-policy.yml` は `pull_request`）で影響する破壊的変更か。
 - なぜ: 導入先は版を固定せず `@main` を呼ぶため、ここでの変更はマージした瞬間に全導入先の全 PR へ効き、導入先側では直せない。導入先ごとに中身が違うので、sfk 自身の CI が通っても導入先で壊れうる。
 - 例: #40 レビュー 1 回目。`checkout@v7`・`setup-node@v7` へ上げるとき、入力・出力・`runs-on`・`permissions` は不変、`setup-node` の自動キャッシュ（`packageManager` が npm のとき既定で有効）は `package-manager-cache: false` で明示的に止めていた（ポリシー判定は依存を入れないので、キャッシュは無駄なうえロックファイルの有無で挙動が変わる）。良い例。
-- 確認日: 2026-12-18（件数: 1）
+- 例: #55 レビュー 1 回目。ワークフローから `check-pr.mjs` に `--default-branch` を足した。ワークフローは `@main`、スクリプトは `sfk-ref` の版なので、**古い版のスクリプトが知らない引数を受けても落ちないか**（`readArgs` が初版から未知のキーを読み捨てる形か）と、逆に古いワークフロー＋新しいスクリプトで引数が来ないときにフェイルオープンになるか（`actions/checkout` は `refs/remotes/origin/HEAD` を作らないので代わりの読み方は CI ではほぼ効かない）を確かめた。どちらも問題なし。良い例。
+- 確認日: 2026-12-18（件数: 2）
 
 ### PR-006
 
