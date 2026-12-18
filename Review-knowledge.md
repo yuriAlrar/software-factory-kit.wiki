@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（32 項目）
+## 目次（34 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（7 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -14,7 +14,7 @@
   - [PR-005](Review-knowledge-project-rules#pr-005) `reusable-policy.yml` は全導入先が `@main` で呼ぶので、入力・出力・実行環境の後方互換と「導入先の中身で変わる既定値」を確かめる
   - [PR-006](Review-knowledge-project-rules#pr-006) 導入先のファイルを消す・上書きする処理は、git の追跡を確かめ、「確かめられない」ときの倒し方を決めておく
   - [PR-007](Review-knowledge-project-rules#pr-007) ハーネスの手順（`process.md` の手順 1〜7・担当の段階）を変えたら、要約と「手順 N へ戻る」の参照も揃える
-- [一般的なコーディング規則](Review-knowledge-general)（10 項目）
+- [一般的なコーディング規則](Review-knowledge-general)（11 項目）
   - [GN-001](Review-knowledge-general#gn-001) ESM スクリプトの「直接実行の判定」は `fileURLToPath(import.meta.url)` で比較する
   - [GN-002](Review-knowledge-general#gn-002) 別の関数が作った表示用の文章を正規表現で削って再利用しない
   - [GN-003](Review-knowledge-general#gn-003) 設定ファイル由来の値をそのまま `.map()` せず、診断処理の `catch` を無言で終わらせない
@@ -25,6 +25,7 @@
   - [GN-008](Review-knowledge-general#gn-008) git の出力を組み合わせるときは、サブコマンドごとのパスの基準（トップレベル基準か cwd 基準か）を揃える
   - [GN-009](Review-knowledge-general#gn-009) Markdown を行単位で読む自前の処理は、コードブロックを「開始と同じ記号・同じ長さ以上」で閉じる
   - [GN-010](Review-knowledge-general#gn-010) `gh` に `owner/repo` を明示して渡すときは、origin のホストも落とさない（`HOST/OWNER/REPO` か `GH_HOST`）
+  - [GN-011](Review-knowledge-general#gn-011) 自前の字句解析のループは、どの分岐にも当たらない文字でも必ず 1 文字以上読み進める
 - [テストコード](Review-knowledge-testing)（8 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
@@ -41,5 +42,6 @@
   - [SC-004](Review-knowledge-security#sc-004) ガードがコマンド文字列からオプションの値を取り出すときは、そのコマンドが実際に使う値と同じものを選ぶ（重複は最後・引用符の中の語は拾わない）
   - [SC-005](Review-knowledge-security#sc-005) フックの拒否理由に、環境変数を展開した値をそのまま載せない
   - [SC-006](Review-knowledge-security#sc-006) 自前のシェル字句解析で「データ（本文・引用符の中）」として外す範囲が、bash が実際にコマンドとして実行する経路を含んでいないか確かめる
-- [パフォーマンス](Review-knowledge-performance)（1 項目）
+- [パフォーマンス](Review-knowledge-performance)（2 項目）
   - [PF-001](Review-knowledge-performance#pf-001) 候補の数に上限を設けたら、上限を超えた後は計算を打ち切る（入力の長さに比例して増え続けさせない）
+  - [PF-002](Review-knowledge-performance#pf-002) bash で「残りの文字列を先頭から削りながら」読むと、特別な文字の数 × 文字列の長さで遅くなる
