@@ -4,15 +4,16 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（30 項目）
+## 目次（31 項目）
 
-- [このプロジェクトの規則](Review-knowledge-project-rules)（6 項目）
+- [このプロジェクトの規則](Review-knowledge-project-rules)（7 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
   - [PR-002](Review-knowledge-project-rules#pr-002) `doctor` の表示ラベル（`\[OK\]`/`\[WARN\]`/`\[NG\]`）と終了コードの対応を全箇所で揃える
   - [PR-003](Review-knowledge-project-rules#pr-003) `set -eu` の bash で外部コマンドの出力を集計するときは、パイプを使わず here-doc で読む
   - [PR-004](Review-knowledge-project-rules#pr-004) `scripts/` に実行単位を足したら、ルート `CLAUDE.md` §2 の一覧と利用者向けの説明も揃える
   - [PR-005](Review-knowledge-project-rules#pr-005) `reusable-policy.yml` は全導入先が `@main` で呼ぶので、入力・出力・実行環境の後方互換と「導入先の中身で変わる既定値」を確かめる
   - [PR-006](Review-knowledge-project-rules#pr-006) 導入先のファイルを消す・上書きする処理は、git の追跡を確かめ、「確かめられない」ときの倒し方を決めておく
+  - [PR-007](Review-knowledge-project-rules#pr-007) ハーネスの手順（`process.md` の手順 1〜7・担当の段階）を変えたら、要約と「手順 N へ戻る」の参照も揃える
 - [一般的なコーディング規則](Review-knowledge-general)（9 項目）
   - [GN-001](Review-knowledge-general#gn-001) ESM スクリプトの「直接実行の判定」は `fileURLToPath(import.meta.url)` で比較する
   - [GN-002](Review-knowledge-general#gn-002) 別の関数が作った表示用の文章を正規表現で削って再利用しない
@@ -31,7 +32,7 @@
   - [TS-005](Review-knowledge-testing#ts-005) 期待値を決められる入力で、「どちらでもよい」マッチャーを使わない
   - [TS-006](Review-knowledge-testing#ts-006) 優先順のある決め方（引数 → 設定 → 既定など）は、上位と下位が食い違う入力で順を固定する
   - [TS-007](Review-knowledge-testing#ts-007) 文書（エージェント定義・README など）を要件とするテストは、文の言い回しではなく、手順に欠かせない語の有無と順序で確かめる
-  - [TS-006](Review-knowledge-testing#ts-006) 外部 CLI（`gh` など）を呼ぶ経路は、その要件を確かめるテスト以外でも偽物か無効化で塞ぐ
+  - [TS-008](Review-knowledge-testing#ts-008) 外部 CLI（`gh` など）を呼ぶ経路は、その要件を確かめるテスト以外でも偽物か無効化で塞ぐ
 - [セキュリティ](Review-knowledge-security)（6 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
