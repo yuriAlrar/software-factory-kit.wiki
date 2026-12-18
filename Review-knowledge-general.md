@@ -152,6 +152,7 @@
 - 例: #73 レビュー 1 回目、`sync/sync.sh` の `ls_remote_tags`（5 秒で `kill`）。`GIT_TERMINAL_PROMPT` が無く、`kill` は `exec` した `git` だけに届く。テストの偽の `git` の `sleep 14` も同じ理由で残った。
 - 例: #73 レビュー 2 回目、`GIT_TERMINAL_PROMPT=0` と速度の下限（`http.lowSpeedLimit`/`Time`）が入り、子は `pgrep -P` でたどって止める形になった。ただし速度の下限を `GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=…` で渡したため、利用者が環境変数で渡している git の設定（`GIT_CONFIG_COUNT`・`KEY_n`。プロキシや `url.<base>.insteadOf` など）をそのコマンドでは消してしまう。足すだけなら `git -c <key>=<value>` を使う（`GIT_CONFIG_PARAMETERS` に積まれ、既存の値を消さない）。また `pgrep` はサンドボックスの中など一覧を取れない環境で失敗する（macOS の Seatbelt で `Cannot get process list`）。その場合は親だけを止める形に落ちるので、子を確実に終わらせるのはコマンド自身の時間制限（速度の下限）のほうになる。
 - 例: #94 レビュー 1 回目、新しいシム `templates/sfk/sync.sh` の取得の経路が、同期の本体の古い書き方（API が取れないときの `git ls-remote https://github.com/<repo>.git`。時間の上限も `GIT_TERMINAL_PROMPT=0` も無い）をそのまま写していた。API が 404 になる非公開の `kit.repo` で、ちょうどこの代わりの経路に入る。シムは直すと全導入先のコミットが要るので、写す前に直す（PR-008）。
+- 例: #94 レビュー 2 回目、`GIT_TERMINAL_PROMPT=0`・`</dev/null`・`-c http.lowSpeedLimit/Time` が入った。ただし速度の下限は転送が始まってからの判定で、名前解決と接続の段階は縛らない（git には接続の時間上限の設定が無く、パケットを捨てる網では OS の接続待ち（数十秒〜2 分）まで戻らない）。**速度の下限だけで「時間の上限」とみなさない**。その値が無くても済む経路（シムの `remote_sha` はアーカイブのハッシュで代わりがきく）なら呼ばない、が一番確か。
 - 確認日: 2026-12-19（件数: 2）
 
 
