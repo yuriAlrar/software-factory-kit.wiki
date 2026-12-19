@@ -4,9 +4,9 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（54 項目）
+## 目次（56 項目）
 
-- [このプロジェクトの規則](Review-knowledge-project-rules)（9 項目）
+- [このプロジェクトの規則](Review-knowledge-project-rules)（10 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
   - [PR-002](Review-knowledge-project-rules#pr-002) `doctor` の表示ラベル（`\[OK\]`/`\[WARN\]`/`\[NG\]`）と終了コードの対応を全箇所で揃える
   - [PR-003](Review-knowledge-project-rules#pr-003) `set -eu` の bash で外部コマンドの出力を集計するときは、パイプを使わず here-doc で読む
@@ -16,6 +16,7 @@
   - [PR-007](Review-knowledge-project-rules#pr-007) ハーネスの手順（`process.md` の手順 1〜7・担当の段階）を変えたら、要約と「手順 N へ戻る」の参照も揃える
   - [PR-008](Review-knowledge-project-rules#pr-008) 導入先にコミットされるシム（`templates/sfk/*`・`templates/githooks/*`）に足す処理は、後から直せない前提で見る
   - [PR-009](Review-knowledge-project-rules#pr-009) 「どこからも参照されていない」と判定して削除を案内する診断は、参照元を広めに取り、判定の範囲を案内の文に書く
+  - [PR-010](Review-knowledge-project-rules#pr-010) プリセットの `testWatchPaths` を絞る・init で削る変更は、決めた構成の外にあるソースの変更で pre-commit のテストが一度も流れなくならないかを見る
 - [一般的なコーディング規則](Review-knowledge-general)（19 項目）
   - [GN-001](Review-knowledge-general#gn-001) ESM スクリプトの「直接実行の判定」は `fileURLToPath(import.meta.url)` で比較する
   - [GN-002](Review-knowledge-general#gn-002) 別の関数が作った表示用の文章を正規表現で削って再利用しない
@@ -48,7 +49,7 @@
   - [TS-009](Review-knowledge-testing#ts-009) 外部 CLI の偽物は、本体が渡す加工のオプション（`--jq`・`--template`・`--format` など）を読み捨てず、本物と同じ形の生データに適用する
   - [TS-010](Review-knowledge-testing#ts-010) 時間の上限を確かめるテストを負荷に強くするときは、上限を緩めずに「同時に流した比較対象との差」や印で見る
   - [TS-011](Review-knowledge-testing#ts-011) 「source して関数を呼ぶ」テストを `bash -c '. "$0"; f "$@"' <lib>` で書かない（ライブラリの直接実行の判定に当たり、関数の経路を通らない）
-- [セキュリティ](Review-knowledge-security)（13 項目）
+- [セキュリティ](Review-knowledge-security)（14 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
   - [SC-003](Review-knowledge-security#sc-003) ガードで「判定できない」ときに許可へ倒す例外を作るなら、その例外が保護対象の名前を通さないか確かめる
@@ -62,6 +63,7 @@
   - [SC-011](Review-knowledge-security#sc-011) 行の継続（バックスラッシュ + 改行）を外す前処理は、bash が継続と読まない形（エスケープしたバックスラッシュ・コメントの末尾）まで外さない
   - [SC-012](Review-knowledge-security#sc-012) シェルで一時ファイルを `${TMPDIR:-/tmp}/<名前>.$$` のような決め打ちの名前で作らず、`mktemp` で作って `trap` で消す
   - [SC-013](Review-knowledge-security#sc-013) ガードを「厳しくする」変更は、語をデータとして渡す日常の使い方（検索・本文の引数・メッセージ）を新たに止めないか、変更前と比べて確かめる
+  - [SC-014](Review-knowledge-security#sc-014) 導入先で自動で流すコマンドの既定値（プリセットの `test`・`preCommitTest` など）に `npx <パッケージ>` を使うなら、入っていないパッケージを取りに行かない形（`npx --no`）にする
 - [パフォーマンス](Review-knowledge-performance)（2 項目）
   - [PF-001](Review-knowledge-performance#pf-001) 候補の数に上限を設けたら、上限を超えた後は計算を打ち切る（入力の長さに比例して増え続けさせない）
   - [PF-002](Review-knowledge-performance#pf-002) bash で「残りの文字列を先頭から削りながら」読むと、特別な文字の数 × 文字列の長さで遅くなる
