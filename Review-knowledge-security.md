@@ -151,3 +151,13 @@
 - なぜ: 拒否側に倒すのはガードの決まり（ルート `CLAUDE.md` §4）だが、語を含むだけの検索や本文で止まると、エージェントは言い換えや回り道（Write ツール経由）を強いられ、仕様や記録から正確な語が消える。誤検知を減らす issue で別の誤検知を増やすと、差し引きで目的を果たさない。厳しくする範囲は「実行される位置」（`bash -c`・`eval`・`sh -c` の引数など）に絞れないかを先に考える。
 - 例: #97 レビュー 1 回目、`guard-commit-bypass.mjs` の `judgeText`。引用符の中に `commit` と空白があれば別のコマンドとして読み直す形にしたため、`grep -rn "git commit --no-verify" docs/`・`rg -n "git commit -n" tests`・`git log --oneline --grep 'git commit -n'`・`gh issue comment 97 --body "… git commit -n …"`・`git commit -m "$(cat <<'EOF'⏎git commit --no-verify を止める⏎EOF⏎)"` が変更前は許可、変更後は拒否になった（実測）。
 - 確認日: 2026-12-19（件数: 1）
+
+### SC-014
+
+**導入先で自動で流すコマンドの既定値（プリセットの `test`・`preCommitTest` など）に `npx <パッケージ>` を使うなら、入っていないパッケージを取りに行かない形（`npx --no`）にする**
+
+- 重さ: 推奨
+- 見るところ: `templates/sfk/presets/*.json` の `commands.*` と、フック・CI が流すコマンドの既定値に足した `npx <名前>`。
+- なぜ: npm 7 以降の `npx` は、手元に無いパッケージを、標準入力が端末なら「Ok to proceed?」と聞いて待ち、端末でなければ聞かずにレジストリの最新版を入れて実行する。pre-commit は出力を `$(…)` で受けるので、問いは利用者に見えずに止まったままになる（#3 が避けたかった「終わらない pre-commit」）。端末でないときは、ロックファイルで固めていない版のコードを黙って実行する。
+- 例: #3 レビュー 1 回目、nuxt プリセットの `test`・`preCommitTest`・`testChanged` を `npx vitest run`（`--changed`）にした。vitest を依存に入れていない Nuxt の PJ に入れると上のどちらかになる。
+- 確認日: 2026-12-19（件数: 1）

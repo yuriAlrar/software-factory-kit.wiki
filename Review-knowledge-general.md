@@ -81,7 +81,8 @@
 - 例: #4 レビュー 2 回目、R4 が origin の URL から `owner/repo` を取る `repoNameOf`（`scripts/doctor-config.mjs`）を新設したが、`scripts/review-knowledge.mjs` の `repoSlugOf` と同じ正規表現を写していた。片方だけ直すと再びずれるので、一方を他方から呼ぶ形に寄せる。
 - 例: #88 レビュー 1 回目、「実効の保護パス」を新しい `sfk_protected_dirty_paths`（`harness/hooks/lib/common.sh`）は「既定 + `policy.protectedPaths` − `protectedPathsAllow`」で求め、書き込みガード（`guard-sfk-write.sh:32-35`・`guard-command.mjs:67-76`）と `sfk status` の表示が含める `.sfk/.manifest` の同期ファイルを入れていなかった。今は同期ファイルがすべて既定の一覧の下にあるので無害だが、`harness/skills/` に 2 つ目のスキルを足すと一覧から漏れる。**「ガードと同じ一覧」と言うなら、ガードが足す動的な分（manifest）まで同じ関数から取る**。
 - 例: #69 レビュー 1 回目、#66 で 4 通りあった「git が追跡しているか」を `sync/git-tracked.sh` の `sfk_git_tracked` 1 つにまとめた（良い形）。ただしまとめるとき一番厳しい書き方（`--literal-pathspecs`）にそろえたため、それまで `--literal-pathspecs` 無しだった呼び出し口（`git-entry.sh` の `do_include` など）が、利用者の `GIT_GLOB_PATHSPECS`・`GIT_ICASE_PATHSPECS` で git が失敗して「追跡なし」になる形を新たに受け継いだ（PR-006）。**判定をまとめるときは、各呼び出し口の旧い書き方で通っていた環境を、新しい 1 つの書き方でも通るか比べる**。
-- 確認日: 2026-12-19（件数: 5）
+- 例: #3・#33 レビュー 1 回目、init 用に足した `scripts/watch-paths.mjs`（testWatchPaths の実在）と `scripts/remote-branches.mjs`（宛先ブランチが origin にあるか）が、#4 の `scripts/doctor-config.mjs` の R3・R1 と同じ問いを別の書き方で持っていた（実在は `lstat` と `existsSync`・`..` の扱いが違う、ブランチは `ls-remote` と手元の `refs/remotes/origin/*`、`cleanGitEnv` は写し）。`scripts/python-preset.sh` の「メインのチェックアウト」も `dirname <git-common-dir>` で、`sync/git-entry.sh` の `parent_checkout`（`worktree list` の 1 行目）と別の求め方。**init と doctor で同じ設定を確かめるときは、判定の関数を 1 つにして両方から呼ぶ**。
+- 確認日: 2026-12-19（件数: 6）
 
 ### GN-008
 
@@ -157,7 +158,8 @@
 - 例: #73 レビュー 2 回目、`GIT_TERMINAL_PROMPT=0` と速度の下限（`http.lowSpeedLimit`/`Time`）が入り、子は `pgrep -P` でたどって止める形になった。ただし速度の下限を `GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=…` で渡したため、利用者が環境変数で渡している git の設定（`GIT_CONFIG_COUNT`・`KEY_n`。プロキシや `url.<base>.insteadOf` など）をそのコマンドでは消してしまう。足すだけなら `git -c <key>=<value>` を使う（`GIT_CONFIG_PARAMETERS` に積まれ、既存の値を消さない）。また `pgrep` はサンドボックスの中など一覧を取れない環境で失敗する（macOS の Seatbelt で `Cannot get process list`）。その場合は親だけを止める形に落ちるので、子を確実に終わらせるのはコマンド自身の時間制限（速度の下限）のほうになる。
 - 例: #94 レビュー 1 回目、新しいシム `templates/sfk/sync.sh` の取得の経路が、同期の本体の古い書き方（API が取れないときの `git ls-remote https://github.com/<repo>.git`。時間の上限も `GIT_TERMINAL_PROMPT=0` も無い）をそのまま写していた。API が 404 になる非公開の `kit.repo` で、ちょうどこの代わりの経路に入る。シムは直すと全導入先のコミットが要るので、写す前に直す（PR-008）。
 - 例: #94 レビュー 2 回目、`GIT_TERMINAL_PROMPT=0`・`</dev/null`・`-c http.lowSpeedLimit/Time` が入った。ただし速度の下限は転送が始まってからの判定で、名前解決と接続の段階は縛らない（git には接続の時間上限の設定が無く、パケットを捨てる網では OS の接続待ち（数十秒〜2 分）まで戻らない）。**速度の下限だけで「時間の上限」とみなさない**。その値が無くても済む経路（シムの `remote_sha` はアーカイブのハッシュで代わりがきく）なら呼ばない、が一番確か。
-- 確認日: 2026-12-19（件数: 2）
+- 例（良い形と残り）: #3 レビュー 1 回目、`scripts/remote-branches.mjs` は `spawn(..., { detached: true })` で新しいプロセスグループにし、時間切れで `process.kill(-pid)`、`GIT_TERMINAL_PROMPT=0`・stdin を `ignore`・`-c http.lowSpeedLimit/Time` まで揃えた（端末が無いので ssh の問いも出ない）。ただし環境から `GIT_*` を全部外しており、利用者の `GIT_CONFIG_PARAMETERS`（プロキシの設定など）・`GIT_CONFIG_COUNT`/`KEY_n`（safe.directory など）・`GIT_SSH_COMMAND`・`GIT_ASKPASS` まで消える。**外すのはリポジトリの場所を変える変数（`GIT_DIR`・`GIT_WORK_TREE`・`GIT_INDEX_FILE`・`GIT_COMMON_DIR` など）に絞る**。
+- 確認日: 2026-12-19（件数: 3）
 
 
 ### GN-015

@@ -107,3 +107,13 @@
 - なぜ: 見落とした参照元から使っている PJ 固有のファイルに WARN と削除コマンドが出る。利用者は案内をそのまま打ちやすく、ルート `CLAUDE.md` §1.3（PJ 固有の設定を壊さない）に反する結果になる。判定は「参照あり」側に倒れる（誤って残す）ほうが害が小さい。
 - 例: #31 レビュー 1 回目、参照元を `.claude/settings.json`・`.claude/settings.local.json`・`.agents/hooks.json` に限っていた。`.sfk/config.json` の `customCommitChecks: ["bash .claude/hooks/check-x.sh"]` で使っているフックに `[WARN]` と `git rm -r --` の案内が出た（実測）。
 - 確認日: 2026-12-19（件数: 1）
+
+### PR-010
+
+**プリセットの `testWatchPaths` を絞る・init で削る変更は、決めた構成の外にあるソースの変更で pre-commit のテストが一度も流れなくならないかを見る**
+
+- 重さ: 推奨（仕様が監視パスの一覧を決めているときは、仕様の直しとしてメインに渡す）
+- 見るところ: `templates/sfk/presets/*.json` の `commands.testWatchPaths` から、構成に依らないパターン（`*.py`・`*.ts` など）を外す変更と、init で「実在しないもの」を落とす処理（`scripts/watch-paths.mjs`）。残る一覧が、その言語で一般的な別の構成（Python の flat レイアウト `<pkg>/`・ルート直下のモジュールなど）のソースに当たるか。
+- なぜ: `testWatchPaths` が空でなく、どれにも当たらない変更は pre-commit がテストを飛ばす（`harness/hooks/git/pre-commit.sh`）。「空なら全変更で流す」の安全側から外れ、ソースだけを直したコミットが無言で通る。困るのは導入後しばらくしてからで、利用者は気付けない。
+- 例: #33 レビュー 1 回目、python プリセットが `src`・`test`・`tests`・`pyproject.toml` だけになり（`*.py` を外した。R4 の指定）、`<pkg>/` と `tests/` の flat レイアウトでは init 後に `tests`・`pyproject.toml` だけが残って、パッケージのコードだけを直したコミットでテストが流れない。nuxt プリセット（#3）は `*.ts`・`*.vue` などのパターンを残しているので同じことは起きない。
+- 確認日: 2026-12-19（件数: 1）
