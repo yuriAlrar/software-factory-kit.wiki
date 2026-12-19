@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（52 項目）
+## 目次（53 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（8 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -35,7 +35,7 @@
   - [GN-017](Review-knowledge-general#gn-017) bash で外から来た数字（環境変数・設定）を `$(( ))` や `-lt` に入れるときは、先頭の 0 を 8 進数として読ませない（`10#` を付ける）
   - [GN-018](Review-knowledge-general#gn-018) bash で `$(date +%s) + N` を待ちの期限にすると、実際の待ちは N−1〜N 秒になる（N=1 ならほぼ 0 秒もありうる）
   - [GN-019](Review-knowledge-general#gn-019) シェルの `mktemp` は `"${TMPDIR:-/tmp}/<接頭辞>.XXXXXX"` のテンプレートを明示する（macOS の素の `mktemp`・`mktemp -d`・`-t <接頭辞>` は TMPDIR を見ない）
-- [テストコード](Review-knowledge-testing)（10 項目）
+- [テストコード](Review-knowledge-testing)（11 項目）
   - [TS-001](Review-knowledge-testing#ts-001) テスト名に issue 番号を入れて、要件まで辿れるようにする
   - [TS-002](Review-knowledge-testing#ts-002) 「一致しています」「問題なし」を出す分岐は、比較が 1 件でも行われたときだけ通るか確かめる
   - [TS-003](Review-knowledge-testing#ts-003) フック（`harness/hooks/**`）の挙動を変えたら、ディスパッチャ経由の契約テストで出力を固定する
@@ -46,6 +46,7 @@
   - [TS-008](Review-knowledge-testing#ts-008) 外部 CLI（`gh` など）を呼ぶ経路は、その要件を確かめるテスト以外でも偽物か無効化で塞ぐ
   - [TS-009](Review-knowledge-testing#ts-009) 外部 CLI の偽物は、本体が渡す加工のオプション（`--jq`・`--template`・`--format` など）を読み捨てず、本物と同じ形の生データに適用する
   - [TS-010](Review-knowledge-testing#ts-010) 時間の上限を確かめるテストを負荷に強くするときは、上限を緩めずに「同時に流した比較対象との差」や印で見る
+  - [TS-011](Review-knowledge-testing#ts-011) 「source して関数を呼ぶ」テストを `bash -c '. "$0"; f "$@"' <lib>` で書かない（ライブラリの直接実行の判定に当たり、関数の経路を通らない）
 - [セキュリティ](Review-knowledge-security)（13 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
