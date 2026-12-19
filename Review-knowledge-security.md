@@ -15,7 +15,8 @@
 - 例: #57 レビュー 3 回目、前段の断片照合を「生の文字列」と「引用符・バックスラッシュを外した形」の両方に当てる形に直り、上の 3 表記と `.s''fk` がフック経由でも拒否、`cat .gitignore`・`git status`・`ls .github` が許可になることを実測した。回帰テストは `policy.protectedPaths` を空にした PJ で dispatch 経由に置く（追加要素があると前段が常に通り、前段の回帰を検出できない）。
 - 例: #62 レビュー 1 回目、`guard-git-commit.sh` の前段（引用符・バックスラッシュを外した形に `commit|hookspath`、または `git` と `$`・バッククォートの並び）は判定本体の判定条件と揃っていたが、行継続（`git com\<改行>mit -n`）は前段・本体の両方で `commit` と読めず素通りした（実測）。前段の「外した形」は、bash が語を組み立てる前に消す `\<改行>` も消してから照合する。
 - 例: #62 レビュー 2 回目、行継続とブレース（`{`）は前段に入ったが、判定本体が新しく `$'…'` の `\xHH`・8 進を解くようになったのに前段は解かないため、`$'\x67it' $'\x63ommit' -n -m x`（`git`・`commit` の語が字面に無い）は判定本体では拒否、フック経由では許可になった（実測）。**後段に正規化（エスケープの解読など）を足したら、前段も同じ分だけ広げる**（例: `$'` があれば後段へ通す）。
-- 確認日: 2026-12-18（件数: 5）
+- 例: #97 レビュー 1 回目、`guard-git-commit.sh:12`。判定本体（`guard-commit-bypass.mjs`）を新しく Node に置き、引用符・バックスラッシュ・行継続を外して `git`・`commit` を読むようにしたのに、入口の `grep`（生の文字列に `git … commit` の並び）はそのまま残ったため、`"git" commit -n -m x`・`g''it commit -n -m x`・`$'git' commit -n -m x`・`git "commit" -n -m x`・`git com\<改行>mit -n -m x` が判定本体では拒否、dispatch 経由では許可になった（実測。変更前も許可だが、コメントに「高速パスは置かない」とあり実態と食い違う）。**判定本体を Node に移したら、入口に残った `grep` も前段（高速パス）として本体と比べる**。
+- 確認日: 2026-12-19（件数: 6）
 
 ### SC-002
 
@@ -72,7 +73,8 @@
 - 例: #62 レビュー 1 回目、`guard-git-commit.mjs`。`-c core.hooksPath=/dev/null` 付きの commit を `echo '…' | bash`・`bash <<< '…'`・`eval "$(echo '…')"` で流す形、`-n` 付きの commit を `eval "$(cat <<'EOF' … EOF)"`・`bash -c "$(cat <<'EOF' … EOF)"`・`x="$(bash <<'EOF' … EOF)"` で流す形、`echo $((1<<2))` の次の行・`echo $'\'' ;` の後ろに置く形が、変更前のガードでは拒否、変更後は許可になった（実測）。`git commit \<改行>-n`・`git commit {-n,-m,x}`・`GIT_CONFIG_KEY_0=core.hooks$P … git commit` は変更前から許可。
 - 例: #62 レビュー 2 回目、1 回目の形はすべて拒否に直った（実測）が、`bash /dev/stdin <<'EOF'`・`bash -x /dev/stdin <<'EOF'`・`env bash /dev/stdin <<'EOF'`・`bash --rcfile /dev/null <<'EOF'`・`bash 0<<'EOF'`・`bash -c bash <<'EOF'`・`bash -c 'source /dev/stdin' <<'EOF'`（本文に `git commit -n`）、`. /dev/stdin <<< '…'`（`core.hooksPath` 付き）と、`echo 'a⏎<<EOF b'⏎git commit -n -m x⏎EOF`（上の (7)。bash は `git commit` を実行する）が、変更前は拒否・変更後は許可になった（実測）。書き込みガード（`judgeCommand`）にも (7) と同じ穴が変更前からある（`echo 'a⏎<<EOF b'⏎rm -rf .sfk/kit⏎EOF` が変更前後とも許可）。
 - 例: #62 レビュー 3 回目、2 回目の形はすべて拒否に直った（実測）が、本文を付いたコマンドに結び付ける直しで、上の (8) の `{ bash; } <<EOF`・`( bash ) <<EOF`・`if true; then bash; fi <<EOF`・`for i in 1; do bash; done <<EOF`・`{ source /dev/stdin; } <<EOF`・`f() { bash; }; f <<EOF`（本文にフックを飛ばす commit）が前回は拒否・今回は許可になった（実測。実際の bash では git が呼ばれる）。`{ bash; } <<< '…'` も変更前は拒否・変更後は許可。(9) の `cat <<$'EOF'` の後ろの行に置いた commit は変更前は拒否、2・3 回目とも許可（書き込みガードの `stripHeredocBodies` にも同じ取り違えが変更前からある）。3 回続けて「データとして外す範囲」の取りこぼしが別の形で出たため、レビューでは**変更前のガード・前回のガード・今回のガードに同じ入力群を流して比べる**と後退が見つけやすい。
-- 確認日: 2026-12-18（件数: 1）
+- 例: #97 レビュー 1 回目、`guard-commit-bypass.mjs`（`maskInertText`）。本文・引用符を外す条件を「読むコマンドの名前が `cat`・`tee`・`echo`・`printf` など」で決めたため、(10) **名前だけでは「データとして読むだけ」と決められない経路**が抜けた: `printf -v K '%s' 'core.hooksPath'; git -c "$K=/dev/null" commit -m x`（`-v` で中身が変数に入る）、`cat > f.sh <<'EOF'⏎git commit -n -m x⏎EOF⏎bash f.sh`・`tee f.sh <<…; source f.sh`・`cat <<… > k⏎read K < k; git -c "$K=…" commit`（同じコマンドの中で書いたファイルを実行・読み込む）、`hash -p /bin/bash cat; cat <<'EOF' …`・`alias cat=bash⏎cat <<…`・`PATH=…; cat <<…`（名前の指す先が変わる）、`cat <<… | sort -S 1 --compress-program=sh`（読み手のオプションが別のプログラムを動かす。GNU sort）。いずれも変更前は拒否、変更後は許可（判定本体と dispatch 経由で実測）。読み手を名前で決めるなら、オプション（`-v`・`--compress-program` など）、同じコマンドの中の名前の差し替え（`alias`・`hash`・`PATH=`・`enable`）、書いたファイルを後で動かす・読むコマンドも見る。
+- 確認日: 2026-12-19（件数: 2）
 
 ### SC-007
 
@@ -136,4 +138,14 @@
 - なぜ: `TMPDIR` が無い Linux では `/tmp` は全員が書ける。PID は推測できるので、他人が先に同じ名前のファイル（またはリンク）を置くと、`rm -f` は sticky bit で消せず、子はその他人のファイルへ書き、親は他人が差し替えた中身を読む。`mktemp` は排他的に作るのでこれが起きない。
 - 例: #94 レビュー 2 回目、`bin/sfk` の `update` が `changes_file="${TMPDIR:-/tmp}/sfk-changes.$$"` を `rm -f` してから `upgrade-templates.mjs --changes-file` に書かせ、その行で「シムを更新しました」の案内を出していた。
 - 例（直った形）: #94 レビュー 3 回目、`mktemp` で作り `trap 'rm -f …' EXIT` で消す形に。`mktemp` が失敗したときは、そのファイルを使う付加的な処理（案内の行・doctor のシムの行）だけを省き、本来の処理（`update`）は続ける。
+- 確認日: 2026-12-19（件数: 1）
+
+### SC-013
+
+**ガードを「厳しくする」変更は、語をデータとして渡す日常の使い方（検索・本文の引数・メッセージ）を新たに止めないか、変更前と比べて確かめる**
+
+- 重さ: 推奨（誤検知を減らすのが目的の issue では、目的に反する後退として扱う）
+- 見るところ: ガードの判定に「引用符の中も別のコマンドとして読む」「全行を見る」「コマンド置換の中を見る」などを足した箇所。`grep -rn "<止める語>"`・`rg '<語>'`・`git log --grep '<語>'`・`gh issue comment --body "<語>"`・`git commit -m "$(cat <<'EOF' … EOF)"` の本文に止める語を含めた形を、変更前と変更後に流して比べる。
+- なぜ: 拒否側に倒すのはガードの決まり（ルート `CLAUDE.md` §4）だが、語を含むだけの検索や本文で止まると、エージェントは言い換えや回り道（Write ツール経由）を強いられ、仕様や記録から正確な語が消える。誤検知を減らす issue で別の誤検知を増やすと、差し引きで目的を果たさない。厳しくする範囲は「実行される位置」（`bash -c`・`eval`・`sh -c` の引数など）に絞れないかを先に考える。
+- 例: #97 レビュー 1 回目、`guard-commit-bypass.mjs` の `judgeText`。引用符の中に `commit` と空白があれば別のコマンドとして読み直す形にしたため、`grep -rn "git commit --no-verify" docs/`・`rg -n "git commit -n" tests`・`git log --oneline --grep 'git commit -n'`・`gh issue comment 97 --body "… git commit -n …"`・`git commit -m "$(cat <<'EOF'⏎git commit --no-verify を止める⏎EOF⏎)"` が変更前は許可、変更後は拒否になった（実測）。
 - 確認日: 2026-12-19（件数: 1）
