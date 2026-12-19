@@ -4,7 +4,7 @@
 
 コードレビューで見つけた観点。レビュー担当（`.claude/agents/code-reviewer.md`）が足し・直し・統合・廃止する。目的・読み方・書き方・見直しの決まりは [Review-knowledge-guide](Review-knowledge-guide)、統合・廃止の記録は [Review-knowledge-history](Review-knowledge-history)。
 
-## 目次（51 項目）
+## 目次（52 項目）
 
 - [このプロジェクトの規則](Review-knowledge-project-rules)（8 項目）
   - [PR-001](Review-knowledge-project-rules#pr-001) 設定キーを足したら「既定値・テンプレート・プリセット・設定リファレンス」の 4 箇所を揃える
@@ -46,7 +46,7 @@
   - [TS-008](Review-knowledge-testing#ts-008) 外部 CLI（`gh` など）を呼ぶ経路は、その要件を確かめるテスト以外でも偽物か無効化で塞ぐ
   - [TS-009](Review-knowledge-testing#ts-009) 外部 CLI の偽物は、本体が渡す加工のオプション（`--jq`・`--template`・`--format` など）を読み捨てず、本物と同じ形の生データに適用する
   - [TS-010](Review-knowledge-testing#ts-010) 時間の上限を確かめるテストを負荷に強くするときは、上限を緩めずに「同時に流した比較対象との差」や印で見る
-- [セキュリティ](Review-knowledge-security)（12 項目）
+- [セキュリティ](Review-knowledge-security)（13 項目）
   - [SC-001](Review-knowledge-security#sc-001) ガードの高速パス（前段の文字列フィルタ）は、後段の判定が正規化して拾う書き方をすべて通す条件にする
   - [SC-002](Review-knowledge-security#sc-002) シェルの自前パーサで「コマンド名」や括弧の範囲を決めるときは、予約語・`{ }`・コメント・`case` の `)` を考える
   - [SC-003](Review-knowledge-security#sc-003) ガードで「判定できない」ときに許可へ倒す例外を作るなら、その例外が保護対象の名前を通さないか確かめる
@@ -59,6 +59,7 @@
   - [SC-010](Review-knowledge-security#sc-010) 引用符を外して語を照合する前処理は、`$'…'`・`$"…"` の `$` も扱う（引用符だけ外すと別の語になる）
   - [SC-011](Review-knowledge-security#sc-011) 行の継続（バックスラッシュ + 改行）を外す前処理は、bash が継続と読まない形（エスケープしたバックスラッシュ・コメントの末尾）まで外さない
   - [SC-012](Review-knowledge-security#sc-012) シェルで一時ファイルを `${TMPDIR:-/tmp}/<名前>.$$` のような決め打ちの名前で作らず、`mktemp` で作って `trap` で消す
+  - [SC-013](Review-knowledge-security#sc-013) ガードを「厳しくする」変更は、語をデータとして渡す日常の使い方（検索・本文の引数・メッセージ）を新たに止めないか、変更前と比べて確かめる
 - [パフォーマンス](Review-knowledge-performance)（2 項目）
   - [PF-001](Review-knowledge-performance#pf-001) 候補の数に上限を設けたら、上限を超えた後は計算を打ち切る（入力の長さに比例して増え続けさせない）
   - [PF-002](Review-knowledge-performance#pf-002) bash で「残りの文字列を先頭から削りながら」読むと、特別な文字の数 × 文字列の長さで遅くなる
