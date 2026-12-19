@@ -71,7 +71,9 @@
 - 例: #94 レビュー 2 回目、`scripts/upgrade-templates.mjs` の `writeFileEnsured` を「一時ファイルに書いて `rename`」に変えた（動いているシムを読み途中で壊さないため）が、シムだけでなく `.gitignore`・`.claude/settings.json` など全部の書き込みに効いた。導入先がシンボリックリンクにしているファイル（共有の設定・dotfiles）は、リンクが通常ファイルに置き換わり、リンク先は更新されなくなる（実測。それまでの `writeFileSync` はリンク先へ書いていた）。**書き方（上書き → 置き換え）を変えるときも、シンボリックリンク・ハードリンク・所有者が変わらないかを見る**。置き換えが要るものだけに絞るか、`realpath` の先に一時ファイルを置く。
 - 例（直った形）: #94 レビュー 3 回目、置き換えはシム 3 つだけ（引数 `{ atomic: true }`）にし、ほかは従来の `writeFileSync`。シムがリンクなら `realpathSync` の実体の隣に一時ファイルを置いて `rename` する。リンクのまま残りリンク先が更新されることをテストで固定した。なお `realpath` が失敗する壊れたリンクは、通常ファイルに置き換わる（倒し方として許容するならコメントに書く）。
 - 例: #69 レビュー 1 回目、判定を `sfk_git_tracked`（`sync/git-tracked.sh`）にまとめた。`--literal-pathspecs` は、利用者の環境に `GIT_GLOB_PATHSPECS=1`・`GIT_ICASE_PATHSPECS=1` があると git が `fatal: global 'literal' pathspec setting is incompatible…` で失敗し（実測）、関数は「git が失敗 = 追跡なし」で 1 を返す。結果、追跡している `.worktreeinclude` を書き換え、古い `.manifest` の追跡済みファイルを消す側に倒れる。**`--literal-pathspecs` を付けるなら、同じ subshell で `GIT_LITERAL_PATHSPECS`・`GIT_GLOB_PATHSPECS`・`GIT_NOGLOB_PATHSPECS`・`GIT_ICASE_PATHSPECS` も外す**。あわせて「git が失敗した（判定できない）」と「追跡なし」を同じ終了コードにすると、消す側の呼び出し口が倒し方を選べない（GN-005）。
-- 確認日: 2026-12-19（件数: 3）
+- 例: #5 レビュー 1 回目、doctor のシムの追跡の確かめ（`sfk_untracked_shim_paths`）が `git --literal-pathspecs ls-files` の失敗を `|| return 0`（未追跡なし）で受け、`GIT_GLOB_PATHSPECS=1` の環境で未追跡のシムがあっても `[OK] … 追跡されています` と出た（実測）。#69 と同じ環境変数の穴に、「判定できない → 問題なし」の倒し方（GN-005・TS-002）が重なった形。**診断の側は、git が失敗したら OK ではなく「確かめられない」を出す**。
+- 例: #31 レビュー 1 回目、旧フックの残りを消すコマンドの案内。追跡の判定 `git ls-files -- <パス>` に `--literal-pathspecs` が無く、未追跡の `.claude/hooks/a[1].sh` が、追跡済みで**参照されている** `a1.sh` に当たって「追跡済み」と判定され、`git rm -r -- .claude/hooks/a\[1\].sh` を案内した。このコマンドは git の pathspec として `a1.sh` を消す（`git rm -n` で実測）。**利用者に打たせる `git rm`/`git add` の案内も、判定と同じく pathspec の魔法を無効にした形（`git --literal-pathspecs rm …` か `:(literal)`）で出す**。
+- 確認日: 2026-12-19（件数: 5）
 
 ### PR-007
 
@@ -91,4 +93,14 @@
 - 見るところ: `templates/sfk/sync.sh`・`templates/sfk/sfk`・`templates/sfk/run-hook.sh`・`templates/sfk/hook-relay`・`templates/githooks/*` の差分。(1) その処理はキット（`.sfk/kit/`）の側に置けないか。(2) シムに置くなら、同期の本体と同じ守り（外部コマンドの時間の上限と認証の問いを出さない、標準出力・標準エラーに出さない、失敗しても 0 で抜ける、引数の端（値の無いオプション））を全部そろえているか。同期の本体から写した部分に、本体の古い欠けをそのまま持ち込んでいないか。
 - なぜ: キットは自動同期で全導入先に届くが、シムは導入先で `./.sfk/sfk update` とコミットをするまで古いまま残る（#94 の目的そのもの）。シムに入れた欠けは、直しても届くまでに長くかかり、届かない導入先も残る。
 - 例: #94 レビュー 1 回目。キットが無いときの取得を新しいシムに置いた際、同期の本体の `git ls-remote`（時間の上限・`GIT_TERMINAL_PROMPT=0` 無し）と `write_status`（GN-015 の形）をそのまま写していた。
+- 確認日: 2026-12-19（件数: 1）
+
+### PR-009
+
+**「どこからも参照されていない」と判定して削除を案内する診断は、参照元を広めに取り、判定の範囲を案内の文に書く**
+
+- 重さ: 推奨
+- 見るところ: `bin/sfk doctor` などで、ファイルが使われていないことを「特定の設定ファイルに名前が無い」で判定し、`git rm`・`rm` を案内する処理。参照元に、sfk 自身の設定（`.sfk/config.json` の `customCommitChecks`・`commands.*`）、ほかのフック置き場（`.githooks/*`）、Claude Code の別の書き場所（エージェント・スキルの frontmatter の `hooks`、`statusLine`）、`package.json` の scripts・CI が入っているか。入れないなら、警告の文に「どこを見たか」と「ほかから呼んでいないか確かめる」を書いているか。
+- なぜ: 見落とした参照元から使っている PJ 固有のファイルに WARN と削除コマンドが出る。利用者は案内をそのまま打ちやすく、ルート `CLAUDE.md` §1.3（PJ 固有の設定を壊さない）に反する結果になる。判定は「参照あり」側に倒れる（誤って残す）ほうが害が小さい。
+- 例: #31 レビュー 1 回目、参照元を `.claude/settings.json`・`.claude/settings.local.json`・`.agents/hooks.json` に限っていた。`.sfk/config.json` の `customCommitChecks: ["bash .claude/hooks/check-x.sh"]` で使っているフックに `[WARN]` と `git rm -r --` の案内が出た（実測）。
 - 確認日: 2026-12-19（件数: 1）
