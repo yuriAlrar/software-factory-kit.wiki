@@ -79,7 +79,8 @@
 - 例: #66 レビュー 1 回目、「導入先の git が追跡しているか」を `sync/deploy.sh` は新しい `is_git_tracked`（`--literal-pathspecs` と `--` 付き）で、`sync/git-entry.sh:207` は `--literal-pathspecs` 無し、`:264` は `ls-files | head -1` で、`sync/init.sh`・`bin/sfk doctor` は一括の `ls-files` で求めている。同じ問いの書き方が 4 通りある（今は対象が固定名なので無害）。
 - 例: #4 レビュー 1 回目、「Wiki の対象リポジトリ」を `scripts/review-knowledge.mjs` は origin の URL（`repoSlugOf`）で、`scripts/doctor-config.mjs` の R4 は引数なしの `gh repo view`（gh の既定リポジトリ解決。`upstream` リモートや `gh repo set-default` を優先しうる）で求めていた。フォーク構成では doctor が別リポジトリの Wiki を見る。
 - 例: #4 レビュー 2 回目、R4 が origin の URL から `owner/repo` を取る `repoNameOf`（`scripts/doctor-config.mjs`）を新設したが、`scripts/review-knowledge.mjs` の `repoSlugOf` と同じ正規表現を写していた。片方だけ直すと再びずれるので、一方を他方から呼ぶ形に寄せる。
-- 確認日: 2026-12-18（件数: 3）
+- 例: #88 レビュー 1 回目、「実効の保護パス」を新しい `sfk_protected_dirty_paths`（`harness/hooks/lib/common.sh`）は「既定 + `policy.protectedPaths` − `protectedPathsAllow`」で求め、書き込みガード（`guard-sfk-write.sh:32-35`・`guard-command.mjs:67-76`）と `sfk status` の表示が含める `.sfk/.manifest` の同期ファイルを入れていなかった。今は同期ファイルがすべて既定の一覧の下にあるので無害だが、`harness/skills/` に 2 つ目のスキルを足すと一覧から漏れる。**「ガードと同じ一覧」と言うなら、ガードが足す動的な分（manifest）まで同じ関数から取る**。
+- 確認日: 2026-12-19（件数: 4）
 
 ### GN-008
 
@@ -89,7 +90,8 @@
 - 見るところ: `scripts/**/*.mjs`・シェルで、`git diff --name-status`（常にトップレベル基準）と `git ls-files`（cwd 基準。`--full-name` でトップレベル基準）など、パスの基準が違う出力を 1 つの一覧に混ぜていないか。`git()` の `cwd` が `repoRoot()`（`SFK_PROJECT_ROOT` で git のトップレベル以外を指せる）か。
 - なぜ: 普段はプロジェクトのルートが git のトップレベルと同じなので一致して気づけないが、サブディレクトリをルートにした構成でだけ、片方の出力だけが正規表現に合い、一覧の一部が無言で欠ける。
 - 例: #56 レビュー 1 回目、`scripts/policy/specs.mjs` の `collectSpecChanges(..., { worktree: true })`。`git diff` の結果（トップレベル基準）に `git ls-files --others` の結果（cwd 基準）を足しており、ルートがサブディレクトリだと追跡していないファイルだけが出る（実測: `M sub/docs/a` と `docs/new`）。
-- 確認日: 2026-12-18（件数: 1）
+- 例: #88 レビュー 1 回目、`sfk_protected_dirty_paths`。pathspec は `git -C <ルート>` 基準（cwd 基準）で渡すが、`git status --porcelain` の出力は**常にトップレベル基準**（`status.relativePaths` を見ない）。ルートがサブディレクトリだと `sub/.sfk/sync.sh` の形で出て、`protectedPathsAllow` の `.sfk/sync.sh` で外れず、doctor の案内（`git add -- <パス>`）もルートから打つと別のパスになる（実測）。`--porcelain` を使うなら `rev-parse --show-prefix` を外すか、基準を揃える。
+- 確認日: 2026-12-19（件数: 2）
 
 ### GN-009
 
