@@ -73,7 +73,8 @@
 - 例: #69 レビュー 1 回目、判定を `sfk_git_tracked`（`sync/git-tracked.sh`）にまとめた。`--literal-pathspecs` は、利用者の環境に `GIT_GLOB_PATHSPECS=1`・`GIT_ICASE_PATHSPECS=1` があると git が `fatal: global 'literal' pathspec setting is incompatible…` で失敗し（実測）、関数は「git が失敗 = 追跡なし」で 1 を返す。結果、追跡している `.worktreeinclude` を書き換え、古い `.manifest` の追跡済みファイルを消す側に倒れる。**`--literal-pathspecs` を付けるなら、同じ subshell で `GIT_LITERAL_PATHSPECS`・`GIT_GLOB_PATHSPECS`・`GIT_NOGLOB_PATHSPECS`・`GIT_ICASE_PATHSPECS` も外す**。あわせて「git が失敗した（判定できない）」と「追跡なし」を同じ終了コードにすると、消す側の呼び出し口が倒し方を選べない（GN-005）。
 - 例: #5 レビュー 1 回目、doctor のシムの追跡の確かめ（`sfk_untracked_shim_paths`）が `git --literal-pathspecs ls-files` の失敗を `|| return 0`（未追跡なし）で受け、`GIT_GLOB_PATHSPECS=1` の環境で未追跡のシムがあっても `[OK] … 追跡されています` と出た（実測）。#69 と同じ環境変数の穴に、「判定できない → 問題なし」の倒し方（GN-005・TS-002）が重なった形。**診断の側は、git が失敗したら OK ではなく「確かめられない」を出す**。
 - 例: #31 レビュー 1 回目、旧フックの残りを消すコマンドの案内。追跡の判定 `git ls-files -- <パス>` に `--literal-pathspecs` が無く、未追跡の `.claude/hooks/a[1].sh` が、追跡済みで**参照されている** `a1.sh` に当たって「追跡済み」と判定され、`git rm -r -- .claude/hooks/a\[1\].sh` を案内した。このコマンドは git の pathspec として `a1.sh` を消す（`git rm -n` で実測）。**利用者に打たせる `git rm`/`git add` の案内も、判定と同じく pathspec の魔法を無効にした形（`git --literal-pathspecs rm …` か `:(literal)`）で出す**。
-- 確認日: 2026-12-19（件数: 5）
+- 例（直った形）: #69 レビュー 2 回目、`sfk_git_tracked` が 0（追跡）・1（追跡なし。git が無い・リポジトリでない）・2（リポジトリの中なのに git が失敗）を返し、「リポジトリの中か」は git を使わず `<root>` かその上の `.git`（ファイルも可）で決める形になった。消す・上書きする側（`deploy.sh`・`git-entry.sh`・`upgrade-templates`）は 2 で残す側、診断（`init.sh`・`doctor`）は 2 で WARN。ただし診断の前段に `git rev-parse --is-inside-work-tree` の門があり、safe.directory のように**リポジトリの発見そのものが失敗する**ときは門で落ちて 2 の分岐に届かず、行ごと黙って消える（壊れた index は rev-parse が通るので届く）。**「判定できない」を足したら、呼び出し元の前段の門が同じ失敗で先に黙っていないかも見る**。また消さずに残した廃止ファイルを新しい `.manifest` に戻す形は、次の同期で掃除をやり直せる一方、そのファイルがガード（`guard-sfk-write.sh` の manifest 保護）の対象に残る点も意図として確かめる。
+- 確認日: 2026-12-19（件数: 6）
 
 ### PR-007
 
