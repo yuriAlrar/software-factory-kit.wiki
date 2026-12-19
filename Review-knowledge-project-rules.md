@@ -70,7 +70,8 @@
 - 例: #66 レビュー 1 回目、`sync/deploy.sh` の古い `.manifest` の掃除が、導入先が追跡する `.worktreeinclude` を消していた。`is_git_tracked` で追跡済みを飛ばし、新しい `.manifest` からは「配らない追跡済み」と「消さずに残した追跡済み」だけを外す（配り続ける追跡済みは記録に残して #19 の案内を生かす）形で直った。git が無いときは従来どおり掃除（フェイルオープン）。判定を呼ぶのは掃除対象の行だけなので、git の起動は「1 + 廃止された行の数」で済む。
 - 例: #94 レビュー 2 回目、`scripts/upgrade-templates.mjs` の `writeFileEnsured` を「一時ファイルに書いて `rename`」に変えた（動いているシムを読み途中で壊さないため）が、シムだけでなく `.gitignore`・`.claude/settings.json` など全部の書き込みに効いた。導入先がシンボリックリンクにしているファイル（共有の設定・dotfiles）は、リンクが通常ファイルに置き換わり、リンク先は更新されなくなる（実測。それまでの `writeFileSync` はリンク先へ書いていた）。**書き方（上書き → 置き換え）を変えるときも、シンボリックリンク・ハードリンク・所有者が変わらないかを見る**。置き換えが要るものだけに絞るか、`realpath` の先に一時ファイルを置く。
 - 例（直った形）: #94 レビュー 3 回目、置き換えはシム 3 つだけ（引数 `{ atomic: true }`）にし、ほかは従来の `writeFileSync`。シムがリンクなら `realpathSync` の実体の隣に一時ファイルを置いて `rename` する。リンクのまま残りリンク先が更新されることをテストで固定した。なお `realpath` が失敗する壊れたリンクは、通常ファイルに置き換わる（倒し方として許容するならコメントに書く）。
-- 確認日: 2026-12-19（件数: 2）
+- 例: #69 レビュー 1 回目、判定を `sfk_git_tracked`（`sync/git-tracked.sh`）にまとめた。`--literal-pathspecs` は、利用者の環境に `GIT_GLOB_PATHSPECS=1`・`GIT_ICASE_PATHSPECS=1` があると git が `fatal: global 'literal' pathspec setting is incompatible…` で失敗し（実測）、関数は「git が失敗 = 追跡なし」で 1 を返す。結果、追跡している `.worktreeinclude` を書き換え、古い `.manifest` の追跡済みファイルを消す側に倒れる。**`--literal-pathspecs` を付けるなら、同じ subshell で `GIT_LITERAL_PATHSPECS`・`GIT_GLOB_PATHSPECS`・`GIT_NOGLOB_PATHSPECS`・`GIT_ICASE_PATHSPECS` も外す**。あわせて「git が失敗した（判定できない）」と「追跡なし」を同じ終了コードにすると、消す側の呼び出し口が倒し方を選べない（GN-005）。
+- 確認日: 2026-12-19（件数: 3）
 
 ### PR-007
 

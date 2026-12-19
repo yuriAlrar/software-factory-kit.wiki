@@ -80,7 +80,8 @@
 - 例: #4 レビュー 1 回目、「Wiki の対象リポジトリ」を `scripts/review-knowledge.mjs` は origin の URL（`repoSlugOf`）で、`scripts/doctor-config.mjs` の R4 は引数なしの `gh repo view`（gh の既定リポジトリ解決。`upstream` リモートや `gh repo set-default` を優先しうる）で求めていた。フォーク構成では doctor が別リポジトリの Wiki を見る。
 - 例: #4 レビュー 2 回目、R4 が origin の URL から `owner/repo` を取る `repoNameOf`（`scripts/doctor-config.mjs`）を新設したが、`scripts/review-knowledge.mjs` の `repoSlugOf` と同じ正規表現を写していた。片方だけ直すと再びずれるので、一方を他方から呼ぶ形に寄せる。
 - 例: #88 レビュー 1 回目、「実効の保護パス」を新しい `sfk_protected_dirty_paths`（`harness/hooks/lib/common.sh`）は「既定 + `policy.protectedPaths` − `protectedPathsAllow`」で求め、書き込みガード（`guard-sfk-write.sh:32-35`・`guard-command.mjs:67-76`）と `sfk status` の表示が含める `.sfk/.manifest` の同期ファイルを入れていなかった。今は同期ファイルがすべて既定の一覧の下にあるので無害だが、`harness/skills/` に 2 つ目のスキルを足すと一覧から漏れる。**「ガードと同じ一覧」と言うなら、ガードが足す動的な分（manifest）まで同じ関数から取る**。
-- 確認日: 2026-12-19（件数: 4）
+- 例: #69 レビュー 1 回目、#66 で 4 通りあった「git が追跡しているか」を `sync/git-tracked.sh` の `sfk_git_tracked` 1 つにまとめた（良い形）。ただしまとめるとき一番厳しい書き方（`--literal-pathspecs`）にそろえたため、それまで `--literal-pathspecs` 無しだった呼び出し口（`git-entry.sh` の `do_include` など）が、利用者の `GIT_GLOB_PATHSPECS`・`GIT_ICASE_PATHSPECS` で git が失敗して「追跡なし」になる形を新たに受け継いだ（PR-006）。**判定をまとめるときは、各呼び出し口の旧い書き方で通っていた環境を、新しい 1 つの書き方でも通るか比べる**。
+- 確認日: 2026-12-19（件数: 5）
 
 ### GN-008
 
